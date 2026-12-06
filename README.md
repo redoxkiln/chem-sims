@@ -2,7 +2,7 @@ For teachers. Personal project. Not affiliated with or endorsed by any school.
 
 # Chem Sims
 
-46 interactive chemistry simulations for first-year and advanced high school chemistry. Use them for demonstrations or hand the files to your classes.
+52 interactive chemistry simulations for first-year and advanced high school chemistry. Use them for demonstrations or hand the files to your classes.
 
 **Runs on your own computer.** Every sim is a single file you download once and open with a double-click. No internet, no account, no install. Each file carries a lock that stops it from sending or loading anything.
 
@@ -62,6 +62,14 @@ Download this project as a zip (green Code button, then Download ZIP), unzip it,
 | Reaction Mechanisms | Elementary steps, intermediates, catalysts, the slow step, rate law and energy profile | Seven standard mechanisms; rate laws match experiment |
 | Organic Functional Groups and Naming | Build chains with twelve families, full structures, names and formulas, spot-the-group practice | Every carbon has four bonds; formulas counted from the structure |
 | Significant Figures and Reading Glassware | Reading a meniscus, buret, ruler, thermometer and balance; counting and rounding practice with a keypad | Readings accepted within two units of the estimated digit |
+| Lab: Entropy Change When Urea Dissolves | A calorimeter run and a saturated solution lead to ΔH, K, ΔG and ΔS | ΔS comes out near the accepted 69.5 J/(mol·K) |
+| Lab: Kinetics of a Blue Dye Fading in Bleach | Absorbance against time, three graphs to find the order, the rate law | Fitted orders come out first order in dye and in bleach |
+| Lab: Molar Mass of the Gas in a Lighter | Gas collected over water, equalized levels, vapor pressure correction | Molar mass within about 2 percent of the gas actually in the lighter (butane or a butane and propane blend) |
+| Lab: Iron in a Tablet by Permanganate Titration | Redox titration of measured portions, the 5 to 1 mole ratio, scaling up to the whole tablet | Result within about 1 percent of the tablet's true iron content |
+| Lab: Le Châtelier’s Principle with Two Equilibria | Stresses on iron thiocyanate and magnesium hydroxide equilibria, with live Q against K | K = 140 and Ksp = 5.6 × 10⁻¹² at 25 °C |
+| Lab: Gravimetric Analysis of a Carbonate | Precipitate, filter, dry and weigh; percent carbonate and the identity of an unknown | Percent carbonate within 2 to 3 percent of theory |
+
+The six sims whose names start with "Lab:" each follow one common hands-on lab from start to finish, with the usual mistakes built in. Use them before the lab as practice, or after it for students who were absent. They are simulations only: the real labs need a school lab, a teacher and goggles.
 
 ## Using a sim in class
 
