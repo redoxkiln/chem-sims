@@ -2,6 +2,9 @@ For teachers. Personal project. Not affiliated with or endorsed by any school.
 
 # Chem Sims
 
+**Try them online, no install:** https://redoxkiln.github.io/chem-sims/
+
+
 52 interactive chemistry simulations for first-year and advanced high school chemistry. Use them for demonstrations or hand the files to your classes.
 
 **Runs on your own computer.** Every sim is a single file you download once and open with a double-click. No internet, no account, no install. Each file carries a lock that stops it from sending or loading anything.
