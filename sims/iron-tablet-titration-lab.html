@@ -74,6 +74,9 @@ details.sk-about summary{cursor:pointer;font-weight:700}
 .sk-hide{display:none !important}
 @media (max-width:860px){.sk-main{grid-template-columns:1fr}.sk-col{display:contents}.sk-col>*{order:3}.sk-col>.sk-stagecard{order:1}.sk-right>*{order:2}}
 @media print{.sk-transport,.sk-foot button{display:none}}
+.sk-log{white-space:pre-wrap;user-select:text;font-family:ui-monospace,Consolas,monospace;font-size:.85em;max-height:260px;overflow:auto;border:1px solid #d5dbe2;border-radius:8px;padding:8px 10px;line-height:1.5}
+.sk-logcount{color:#b45309;text-transform:none;letter-spacing:0}
+.sk-copycalc{margin-left:auto}
 
 </style>
 </head>
@@ -616,6 +619,7 @@ details.sk-about summary{cursor:pointer;font-weight:700}
       ctx.font = (o.bold ? '600 ' : '') + (o.size || 14) + 'px ' + (SimKit._font || 'sans-serif');
       ctx.fillStyle = o.color || '#16202b'; ctx.textAlign = o.align || 'left'; ctx.textBaseline = o.baseline || 'alphabetic';
       ctx.fillText(str, x, y);
+      if (SimKit._cap && ctx === SimKit._capCtx) SimKit._cap.push({ s: String(str), x: x, y: y, a: o.align || 'left' });
     },
     // A container lying on its side with a piston as the right-hand wall, plus a volume ruler along the top.
     // o: {x0, y0, y1, x1 (piston position), xMax (furthest piston position), stageW, wallColor,
@@ -684,6 +688,9 @@ details.sk-about summary{cursor:pointer;font-weight:700}
     spLab.appendChild(spSel);
     var clock = el('span', 'sk-clock', '');
     bar.appendChild(bPlay); bar.appendChild(bStep); bar.appendChild(bReset); bar.appendChild(spLab); bar.appendChild(clock);
+    var bCopyCalc = el('button', 'sk-btn sk-copycalc', 'Copy calculations'); bCopyCalc.type = 'button';
+    bCopyCalc.title = 'Copies the worked steps and labels on the picture, the settings, the measurements, the data table and the lab log as plain text';
+    if (def.copyButton !== false) bar.appendChild(bCopyCalc);
     if (def.transport === false) { bPlay.className += ' sk-hide'; bStep.className += ' sk-hide'; spLab.className += ' sk-hide'; }
     sim.canvas = canvas;
 
@@ -769,13 +776,14 @@ details.sk-about summary{cursor:pointer;font-weight:700}
       thead.appendChild(hr); table.appendChild(thead); tbody = el('tbody'); table.appendChild(tbody); tw.appendChild(table);
       tableEmpty = el('div', 'sk-empty', def.table.emptyText || 'No data yet. Press “Record data point”.'); tw.appendChild(tableEmpty);
       tCard.appendChild(tw); sim._tableCard = tCard;
-      bRec.addEventListener('click', function () { if (!def.table.record) return; var row = def.table.record(sim); if (row) sim.addRow(row); });
+      bRec.addEventListener('click', function () { if (!def.table.record) return; var row = def.table.record(sim); if (row) { sim.addRow(row); sim._trial++; sim._logStart = SimKit._session.log.length; } });
       bClr.addEventListener('click', function () { sim.clearRows(); });
       var toText = function (sep) {
         var lines = [def.table.columns.map(function (c) { return c.label + (c.unit ? ' (' + c.unit + ')' : ''); }).join(sep)];
         sim.rows.forEach(function (r) { lines.push(def.table.columns.map(function (c) { var v = r[c.id]; return typeof v === 'number' ? String(Number(v.toPrecision(c.sig || 4))) : (v === undefined ? '' : String(v)); }).join(sep)); });
         return lines.join('\r\n');
       };
+      sim._tableText = toText;
       bCopy.addEventListener('click', function () {
         var text = toText('\t'), done = function () { bCopy.textContent = 'Copied'; setTimeout(function () { bCopy.textContent = 'Copy'; }, 1200); };
         var fallback = function () { var ta = el('textarea'); ta.value = text; document.body.appendChild(ta); ta.select(); try { document.execCommand('copy'); done(); } catch (e) {} document.body.removeChild(ta); };
@@ -805,6 +813,63 @@ details.sk-about summary{cursor:pointer;font-weight:700}
     foot.appendChild(bBig); wrap.appendChild(foot);
     // Credit and license line. The words come from credit.txt, which build.py copies in as SimKit.credit.
     if (SimKit.credit) wrap.appendChild(el('div', 'sk-credit', SimKit.credit));
+
+    /* ---- lab log: every slip is written down the moment it happens, with the clock time and the trial number ---- */
+    var logCard = null, logBody = null, logCount = null;
+    sim._trial = 1; sim._logStart = 0;
+    function logLine(e) { return e.time + '   Trial ' + e.trial + '   ' + (e.kind === 'slip' ? 'SLIP: ' : '') + e.text; }
+    function logText() { var L = SimKit._session.log; return L.length ? L.map(logLine).join('\n') : 'Nothing logged yet.'; }
+    function buildLogCard() {
+      if (logCard) return;
+      logCard = el('div', 'sk-card sk-logcard'); var h2 = el('h2', '', 'Lab log'); logCount = el('span', 'sk-logcount', ''); h2.appendChild(logCount); logCard.appendChild(h2);
+      var row = el('div', 'sk-btnrow'); row.style.marginBottom = '8px'; var bL = el('button', 'sk-btn', 'Copy log'); bL.type = 'button'; row.appendChild(bL); logCard.appendChild(row);
+      bL.addEventListener('click', function () { copyText((def.title || 'Simulation') + ': lab log\n' + logText(), bL); });
+      logBody = el('div', 'sk-log'); logCard.appendChild(logBody);
+      var after = sim._tableCard && sim._tableCard.parentNode ? sim._tableCard : stageCard; after.parentNode.insertBefore(logCard, after.nextSibling);
+    }
+    function renderLogCard() {
+      if (!logCard) return; var L = SimKit._session.log;
+      logBody.textContent = L.length ? L.slice().reverse().map(logLine).join('\n') : 'Nothing logged yet. Every slip shows up here the moment it happens, with the time and the trial number.';
+      var n = L.filter(function (e) { return e.kind === 'slip'; }).length; logCount.textContent = n ? '  (' + n + ' slip' + (n > 1 ? 's' : '') + ')' : '';
+    }
+    sim.log = function (text, kind) {        // kind: 'slip' (a mistake, the default) or 'info' (a step)
+      var e = { time: new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit', second: '2-digit' }), trial: sim._trial, kind: kind || 'slip', text: String(text) };
+      SimKit._session.log.push(e); buildLogCard(); renderLogCard(); return e;
+    };
+    sim.trial = function () { return sim._trial; };
+    sim.newTrial = function () { if (SimKit._session.log.length > sim._logStart || sim.t > 0) { sim._trial++; sim._logStart = SimKit._session.log.length; } return sim._trial; };
+    sim.trialLog = function (kind) { return SimKit._session.log.filter(function (e) { return e.trial === sim._trial && (!kind || e.kind === kind); }); };
+    function copyText(text, btn) {
+      var label = btn.textContent, done = function () { btn.textContent = 'Copied'; setTimeout(function () { btn.textContent = label; }, 1200); };
+      var fallback = function () { var ta = el('textarea'); ta.value = text; document.body.appendChild(ta); ta.select(); try { document.execCommand('copy'); done(); } catch (e) {} document.body.removeChild(ta); };
+      if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(text).then(done, fallback); else fallback();
+    }
+    sim._copyText = copyText;
+    // Text drawn on the picture, in reading order. Lines that share a left edge (a worked-analysis column) stay together.
+    function stageText() {
+      var T = (sim._stageText || []).filter(function (t) { return t.s.trim(); }), groups = {}, blocks = [], rest = [];
+      T.forEach(function (t) { var k = t.a + ':' + Math.round(t.x / 3); (groups[k] = groups[k] || []).push(t); });
+      Object.keys(groups).forEach(function (k) { var g = groups[k]; if (g.length >= 3) blocks.push(g); else rest = rest.concat(g); });
+      var top = function (g) { return Math.min.apply(null, g.map(function (t) { return t.y; })); };
+      blocks.sort(function (a, b) { return top(a) - top(b); });
+      function lines(g) { g.sort(function (a, b) { return Math.abs(a.y - b.y) < 4 ? a.x - b.x : a.y - b.y; }); var L = [], cur = null; g.forEach(function (t) { if (cur && Math.abs(t.y - cur.y) < 4) cur.s += '   ' + t.s; else { cur = { y: t.y, s: t.s }; L.push(cur); } }); return L.map(function (l) { return l.s; }); }
+      var out = blocks.map(function (g) { return lines(g).join('\n'); });
+      if (rest.length) out.push(lines(rest).join('\n'));
+      return out.join('\n\n');
+    }
+    sim.stageText = stageText;
+    function readoutText() { var L = []; for (var k in sim._ro) { var r = sim._ro[k]; if (r.box.classList.contains('sk-hide')) continue; L.push(r.label.textContent + ': ' + r.num.textContent + (r.unit.textContent ? ' ' + r.unit.textContent : '')); } return L.join('\n'); }
+    function controlText() { var L = []; (def.controls || []).forEach(function (c) { var C = sim._ctl[c.id]; if (!c.id || !C || C.box.classList.contains('sk-hide') || c.type === 'toggle') return; var v = sim.values[c.id]; if (c.type === 'select') { var o = (c.options || []).filter(function (x) { return String(x.value) === String(v); })[0]; v = o ? o.label : v; } else if (c.format) v = c.format(v, sim); else v = v + (c.unit ? ' ' + c.unit : ''); L.push(c.label + ': ' + v); }); return L.join('\n'); }
+    bCopyCalc.addEventListener('click', function () {
+      sim.render();
+      var parts = [(def.title || 'Simulation') + '   (' + new Date().toLocaleString() + ')'];
+      var ct = controlText(); if (ct) parts.push('Settings\n' + ct);
+      var rt = readoutText(); if (rt) parts.push('Measurements\n' + rt);
+      var st = stageText(); if (st) parts.push('On the picture (worked steps and labels)\n' + st);
+      if (def.table && sim.rows.length) parts.push('Data table\n' + sim._tableText('\t'));
+      if (SimKit._session.log.length) parts.push('Lab log\n' + logText());
+      copyText(parts.join('\n\n'), bCopyCalc);
+    });
 
     /* ---- sim API ---- */
     sim.get = function (id) { return sim.values[id]; };
@@ -847,7 +912,7 @@ details.sk-about summary{cursor:pointer;font-weight:700}
 
     bPlay.addEventListener('click', function () { if (sim.running) sim.pause(); else sim.play(); });
     bStep.addEventListener('click', function () { sim.pause(); advance(def.stepSize || 10); sim._redraw = true; });
-    bReset.addEventListener('click', function () { sim.reset(!!def.resetKeepsControls); if (def.autoplay !== false) sim.play(); });
+    bReset.addEventListener('click', function () { sim.newTrial(); sim.reset(!!def.resetKeepsControls); if (def.autoplay !== false) sim.play(); });
     spSel.addEventListener('change', function () { sim.speed = Number(spSel.value); });
 
     // pointer input on the stage, in stage units
@@ -869,7 +934,9 @@ details.sk-about summary{cursor:pointer;font-weight:700}
     var ctx = canvas.getContext('2d'), last = null, acc = 0, lastClock = '';
     function render() {
       var k = sizeCanvas(); ctx.setTransform(k, 0, 0, k, 0, 0); ctx.clearRect(0, 0, W, H);
+      SimKit._cap = []; SimKit._capCtx = ctx;
       if (def.draw) def.draw(sim, ctx);
+      sim._stageText = SimKit._cap; SimKit._cap = null;
       if (def.update) def.update(sim);
       for (var g in sim._graphs) if (sim._graphs[g].dirty) sim._graphs[g].draw();
       var cs = def.clock === false ? '' : (def.clock ? def.clock(sim) : 'Time ' + sim.t.toFixed(1) + ' s');
@@ -889,6 +956,7 @@ details.sk-about summary{cursor:pointer;font-weight:700}
     root.addEventListener('resize', function () { for (var g in sim._graphs) sim._graphs[g].dirty = true; sim._redraw = true; });
     sim.advance = advance; sim.render = render; SimKit.last = sim;     // exposed for testing
 
+    if (def.labLog) { buildLogCard(); renderLogCard(); }
     if (def.init) def.init(sim);
     render();
     if (!sim.running) bPlay.textContent = 'Play';
@@ -896,6 +964,9 @@ details.sk-about summary{cursor:pointer;font-weight:700}
     return sim;
   };
 
+  // One page load = one lab session. The log lives here so it survives Reset, and SimKit.once keeps an unknown fixed for the session.
+  SimKit._session = { log: [], once: {} };
+  SimKit.once = function (key, make) { var o = SimKit._session.once; if (!(key in o)) o[key] = make(); return o[key]; };
   root.SimKit = SimKit;
   if (typeof module !== 'undefined' && module.exports) module.exports = SimKit;
 })(typeof window !== 'undefined' ? window : globalThis);
@@ -911,14 +982,18 @@ SimKit.credit = "Generated by Andrew Irvine. Free to use, share and adapt with c
   function f2(x) { return SimKit.fixed(x, 2); } function sg(x, n) { return SimKit.fmt(x, n); }
   function r2(x) { return Math.round(x * 100) / 100; }
   function veq(sim) { var st = sim.state; return (st.mgFe / 1000 / FE) * (st.tr.aliq / 100) / 5 / st.M * 1000; }   // mL of KMnO4 to the endpoint
-  function reading(sim) { var t = sim.state.tr; return r2(t.v0 + t.added); }
+  function reading(sim) { var t = sim.state.tr; return r2(t.v0 + t.added - (t.fillStart || 0)); }   // t.added is the total for the trial; fillStart is the total when the buret was last refilled
   function newAliquot(sim, first) {
     var st = sim.state, v0 = first ? r2(0.3 + Math.random() * 1.8) : reading(sim);
-    st.tr = { aliq: r2(4.92 + Math.random() * 0.16), v0: v0, added: 0, flash: 0, tau: 0.4 }; st.trial = (st.trial || 0) + 1;
+    st.tr = { aliq: r2(4.92 + Math.random() * 0.16), v0: v0, v00: v0, added: 0, fillStart: 0, refills: [], flash: 0, tau: 0.4 }; st.trial = (st.trial || 0) + 1;
   }
   function add(sim, v) {
-    var st = sim.state, t = st.tr; if (reading(sim) + v > 50) { sim.message('The buret would run past the 50 mL mark. Refill it first.'); return; }
-    v = v < 0.08 ? 0.045 + Math.random() * 0.012 : v + (Math.random() - 0.5) * 0.02; var before = t.added; t.added += v;
+    var st = sim.state, t = st.tr, room = 50.6 - reading(sim);    // a 50 mL buret holds about half a mL below the last mark
+    if (room <= 0.001) { sim.message('The buret is empty. Refill it and read the new starting volume.'); if (!t.dry) { t.dry = true; sim.log('The buret ran dry in trial ' + st.trial + ' (past the 50 mL mark, so that reading cannot be trusted).'); } return; }
+    v = v < 0.08 ? 0.045 + Math.random() * 0.012 : v + (Math.random() - 0.5) * 0.02;
+    if (v > room) { v = room; if (!t.dry) { t.dry = true; sim.log('The buret ran dry partway through an addition in trial ' + st.trial + '.'); } }
+    if (reading(sim) + v > 50 && !t.past) { t.past = true; sim.log('The level went below the 50.00 mL mark in trial ' + st.trial + ': there is no scale there to read.'); }
+    var before = t.added; t.added += v;
     var e = veq(sim), frac = Math.min(1, t.added / e); t.flash = 1; t.tau = 0.35 + 3.2 * Math.pow(frac, 8);
     if (t.added >= e && before < e) sim.message(t.added - e < 0.07 ? 'A faint pink that stays. That is the endpoint. Read the buret and record the trial.' : 'The pink stays, and it is darker than faint: you went past the endpoint. Record it anyway and be more careful on the next trial.');
     else if (t.added < e) sim.message(frac > 0.9 ? 'The pink takes longer to fade now. Go one drop at a time.' : 'Pink where the drop lands, then it fades as you swirl.');
@@ -935,7 +1010,12 @@ SimKit.credit = "Generated by Andrew Irvine. Free to use, share and adapt with c
       { type: 'button', label: 'Add 1 drop', primary: true, onClick: function (sim) { add(sim, 0.05); } },
       { type: 'heading', label: 'Between trials' },
       { type: 'button', label: 'New aliquot (next trial)', onClick: function (sim) { newAliquot(sim, false); sim.message('Fresh aliquot measured: ' + f2(sim.state.tr.aliq) + ' mL of tablet solution, plus acid and water. Record the starting buret reading.'); } },
-      { type: 'button', label: 'Refill the buret', onClick: function (sim) { var t = sim.state.tr; if (t.added > 0) { sim.message('Finish and record this trial before refilling. (In the real lab you may refill mid-trial and add the two volumes.)'); return; } t.v0 = r2(0.3 + Math.random() * 1.5); sim.message('Buret refilled out of the clamp, below eye level. New starting reading: ' + f2(t.v0) + ' mL.'); } },
+      { type: 'button', label: 'Refill the buret', onClick: function (sim) {
+        var t = sim.state.tr, mid = t.added - (t.fillStart || 0) > 0 && !t.saved, rd = reading(sim);
+        if (mid) t.refills.push({ from: t.v0, to: rd });
+        t.fillStart = t.added; t.v0 = r2(0.3 + Math.random() * 1.5); t.dry = false; t.past = false; if (!mid) t.v00 = t.v0;
+        sim.log(mid ? 'Buret refilled in the middle of trial ' + sim.state.trial + ': read ' + f2(rd) + ' mL before refilling, new starting reading ' + f2(t.v0) + ' mL. Add the two volumes.' : 'Buret refilled. New starting reading: ' + f2(t.v0) + ' mL.', 'info');
+        sim.message('Buret refilled out of the clamp, below eye level. New starting reading: ' + f2(t.v0) + ' mL.' + (mid ? ' Add this run to the volume you already used.' : '')); } },
       { type: 'heading', label: 'Help' },
       { id: 'steps', type: 'toggle', label: 'Show the worked analysis', value: false, hint: 'Uses the trials in your data table. Leave off to calculate first.' },
       { id: 'reveal', type: 'toggle', label: 'Reveal the iron actually in this tablet', value: false }
@@ -947,10 +1027,11 @@ SimKit.credit = "Generated by Andrew Irvine. Free to use, share and adapt with c
     ],
     table: {
       title: 'Data table',
-      columns: [{ id: 'n', label: 'Trial' }, { id: 'aliq', label: 'Aliquot', unit: 'mL', fixed: 2 }, { id: 'v0', label: 'Buret before', unit: 'mL', fixed: 2 }, { id: 'v1', label: 'Buret after', unit: 'mL', fixed: 2 }, { id: 'note', label: 'Endpoint' }],
+      columns: [{ id: 'n', label: 'Trial' }, { id: 'aliq', label: 'Aliquot', unit: 'mL', fixed: 2 }, { id: 'v0', label: 'Buret before', unit: 'mL', fixed: 2 }, { id: 'v1', label: 'Buret after', unit: 'mL', fixed: 2 }, { id: 'note', label: 'Endpoint and log' }],
       emptyText: 'Reach a pink that lasts, then press Record data point.',
       record: function (sim) { var st = sim.state, t = st.tr, over = t.added - veq(sim); if (over < 0) { sim.message('No lasting pink yet. Keep adding permanganate.'); return null; } if (t.saved) { sim.message('This trial is already recorded. Start a new aliquot.'); return null; } t.saved = true;
-        return { n: String(st.trial), aliq: t.aliq, v0: t.v0, v1: reading(sim), note: over < 0.07 ? 'faint pink' : over < 0.3 ? 'pink, slightly past' : 'dark, well past' }; }
+        var refl = t.refills.map(function (q) { return f2(q.from) + ' → ' + f2(q.to); }).join(', ');
+        return { n: String(st.trial), aliq: t.aliq, v0: t.v0, v1: reading(sim), vx: t.refills.reduce(function (s2, q) { return s2 + q.to - q.from; }, 0), note: (over < 0.07 ? 'faint pink' : over < 0.3 ? 'pink, slightly past' : 'dark, well past') + (refl ? '; refilled mid-trial, earlier run ' + refl + ' mL' : '') + (t.past ? '; read below the 50 mL mark' : '') }; }
     },
     about: {
       model: [
@@ -980,7 +1061,9 @@ SimKit.credit = "Generated by Andrew Irvine. Free to use, share and adapt with c
     },
 
     init: function (sim) {
-      var st = sim.state; st.mgFe = LABEL_MG * (0.94 + Math.random() * 0.1); st.tablet = Math.round((0.365 + Math.random() * 0.05) * 10000) / 10000; st.M = [0.00198, 0.00200, 0.00201, 0.00203][Math.floor(Math.random() * 4)]; st.trial = 0;
+      // one tablet and one bottle of permanganate for the whole session (kept through Reset)
+      var st = sim.state, U = SimKit.once('ironTablet', function () { return { mgFe: LABEL_MG * (0.94 + Math.random() * 0.1), tablet: Math.round((0.365 + Math.random() * 0.05) * 10000) / 10000, M: [0.00198, 0.00200, 0.00201, 0.00203][Math.floor(Math.random() * 4)] }; });
+      st.mgFe = U.mgFe; st.tablet = U.tablet; st.M = U.M; st.trial = 0;
       newAliquot(sim, true); sim.message('Trial 1: you do not know where the endpoint is. Add permanganate in small portions.');
     },
     update: function (sim) { var t = sim.state.tr; if (t.flash > 0) { t.flash = Math.max(0, t.flash - (1 / 60) / t.tau); sim._redraw = true; } sim.readout('aliq', t.aliq); sim.readout('v0', t.v0); sim.readout('v', reading(sim)); },
@@ -1023,8 +1106,8 @@ SimKit.credit = "Generated by Andrew Irvine. Free to use, share and adapt with c
         line('MnO₄⁻ + 5 Fe²⁺ + 8 H⁺ → Mn²⁺ + 5 Fe³⁺ + 4 H₂O', { gap: 30, bold: true, size: 12.5 }); return;
       }
       var rows = sim.rows.filter(function (r) { return typeof r.v1 === 'number'; }); if (!rows.length) { line('Record at least one trial in the data table.', { color: grey }); return; }
-      var sumV = 0, sumA = 0; rows.forEach(function (r) { sumV += r.v1 - r.v0; sumA += r.aliq; }); var V = sumV / rows.length, A = sumA / rows.length, nMn = st.M * V / 1000, nFe = 5 * nMn, scale = 100 / A, nTab = nFe * scale, mg = nTab * FE * 1000, err = (mg - LABEL_MG) / LABEL_MG * 100;
-      line('V used: ' + rows.map(function (r) { return f2(r.v1 - r.v0); }).join(', ') + ' mL     average ' + f2(V) + ' mL');
+      var sumV = 0, sumA = 0; rows.forEach(function (r) { sumV += r.v1 - r.v0 + (r.vx || 0); sumA += r.aliq; }); var V = sumV / rows.length, A = sumA / rows.length, nMn = st.M * V / 1000, nFe = 5 * nMn, scale = 100 / A, nTab = nFe * scale, mg = nTab * FE * 1000, err = (mg - LABEL_MG) / LABEL_MG * 100;
+      line('V used: ' + rows.map(function (r) { return r.vx ? '(' + f2(r.vx) + ' + ' + f2(r.v1 - r.v0) + ')' : f2(r.v1 - r.v0); }).join(', ') + ' mL     average ' + f2(V) + ' mL');
       line('average aliquot: ' + f2(A) + ' mL');
       line('mol MnO₄⁻ = ' + st.M.toFixed(5) + ' M × ' + (V / 1000).toFixed(5) + ' L = ' + sg(nMn, 3) + ' mol', { gap: 28 });
       line('mol Fe²⁺ (aliquot) = 5 × ' + sg(nMn, 3) + ' = ' + sg(nFe, 3) + ' mol');

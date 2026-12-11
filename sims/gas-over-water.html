@@ -74,6 +74,9 @@ details.sk-about summary{cursor:pointer;font-weight:700}
 .sk-hide{display:none !important}
 @media (max-width:860px){.sk-main{grid-template-columns:1fr}.sk-col{display:contents}.sk-col>*{order:3}.sk-col>.sk-stagecard{order:1}.sk-right>*{order:2}}
 @media print{.sk-transport,.sk-foot button{display:none}}
+.sk-log{white-space:pre-wrap;user-select:text;font-family:ui-monospace,Consolas,monospace;font-size:.85em;max-height:260px;overflow:auto;border:1px solid #d5dbe2;border-radius:8px;padding:8px 10px;line-height:1.5}
+.sk-logcount{color:#b45309;text-transform:none;letter-spacing:0}
+.sk-copycalc{margin-left:auto}
 
 </style>
 </head>
@@ -616,6 +619,7 @@ details.sk-about summary{cursor:pointer;font-weight:700}
       ctx.font = (o.bold ? '600 ' : '') + (o.size || 14) + 'px ' + (SimKit._font || 'sans-serif');
       ctx.fillStyle = o.color || '#16202b'; ctx.textAlign = o.align || 'left'; ctx.textBaseline = o.baseline || 'alphabetic';
       ctx.fillText(str, x, y);
+      if (SimKit._cap && ctx === SimKit._capCtx) SimKit._cap.push({ s: String(str), x: x, y: y, a: o.align || 'left' });
     },
     // A container lying on its side with a piston as the right-hand wall, plus a volume ruler along the top.
     // o: {x0, y0, y1, x1 (piston position), xMax (furthest piston position), stageW, wallColor,
@@ -684,6 +688,9 @@ details.sk-about summary{cursor:pointer;font-weight:700}
     spLab.appendChild(spSel);
     var clock = el('span', 'sk-clock', '');
     bar.appendChild(bPlay); bar.appendChild(bStep); bar.appendChild(bReset); bar.appendChild(spLab); bar.appendChild(clock);
+    var bCopyCalc = el('button', 'sk-btn sk-copycalc', 'Copy calculations'); bCopyCalc.type = 'button';
+    bCopyCalc.title = 'Copies the worked steps and labels on the picture, the settings, the measurements, the data table and the lab log as plain text';
+    if (def.copyButton !== false) bar.appendChild(bCopyCalc);
     if (def.transport === false) { bPlay.className += ' sk-hide'; bStep.className += ' sk-hide'; spLab.className += ' sk-hide'; }
     sim.canvas = canvas;
 
@@ -769,13 +776,14 @@ details.sk-about summary{cursor:pointer;font-weight:700}
       thead.appendChild(hr); table.appendChild(thead); tbody = el('tbody'); table.appendChild(tbody); tw.appendChild(table);
       tableEmpty = el('div', 'sk-empty', def.table.emptyText || 'No data yet. Press “Record data point”.'); tw.appendChild(tableEmpty);
       tCard.appendChild(tw); sim._tableCard = tCard;
-      bRec.addEventListener('click', function () { if (!def.table.record) return; var row = def.table.record(sim); if (row) sim.addRow(row); });
+      bRec.addEventListener('click', function () { if (!def.table.record) return; var row = def.table.record(sim); if (row) { sim.addRow(row); sim._trial++; sim._logStart = SimKit._session.log.length; } });
       bClr.addEventListener('click', function () { sim.clearRows(); });
       var toText = function (sep) {
         var lines = [def.table.columns.map(function (c) { return c.label + (c.unit ? ' (' + c.unit + ')' : ''); }).join(sep)];
         sim.rows.forEach(function (r) { lines.push(def.table.columns.map(function (c) { var v = r[c.id]; return typeof v === 'number' ? String(Number(v.toPrecision(c.sig || 4))) : (v === undefined ? '' : String(v)); }).join(sep)); });
         return lines.join('\r\n');
       };
+      sim._tableText = toText;
       bCopy.addEventListener('click', function () {
         var text = toText('\t'), done = function () { bCopy.textContent = 'Copied'; setTimeout(function () { bCopy.textContent = 'Copy'; }, 1200); };
         var fallback = function () { var ta = el('textarea'); ta.value = text; document.body.appendChild(ta); ta.select(); try { document.execCommand('copy'); done(); } catch (e) {} document.body.removeChild(ta); };
@@ -805,6 +813,63 @@ details.sk-about summary{cursor:pointer;font-weight:700}
     foot.appendChild(bBig); wrap.appendChild(foot);
     // Credit and license line. The words come from credit.txt, which build.py copies in as SimKit.credit.
     if (SimKit.credit) wrap.appendChild(el('div', 'sk-credit', SimKit.credit));
+
+    /* ---- lab log: every slip is written down the moment it happens, with the clock time and the trial number ---- */
+    var logCard = null, logBody = null, logCount = null;
+    sim._trial = 1; sim._logStart = 0;
+    function logLine(e) { return e.time + '   Trial ' + e.trial + '   ' + (e.kind === 'slip' ? 'SLIP: ' : '') + e.text; }
+    function logText() { var L = SimKit._session.log; return L.length ? L.map(logLine).join('\n') : 'Nothing logged yet.'; }
+    function buildLogCard() {
+      if (logCard) return;
+      logCard = el('div', 'sk-card sk-logcard'); var h2 = el('h2', '', 'Lab log'); logCount = el('span', 'sk-logcount', ''); h2.appendChild(logCount); logCard.appendChild(h2);
+      var row = el('div', 'sk-btnrow'); row.style.marginBottom = '8px'; var bL = el('button', 'sk-btn', 'Copy log'); bL.type = 'button'; row.appendChild(bL); logCard.appendChild(row);
+      bL.addEventListener('click', function () { copyText((def.title || 'Simulation') + ': lab log\n' + logText(), bL); });
+      logBody = el('div', 'sk-log'); logCard.appendChild(logBody);
+      var after = sim._tableCard && sim._tableCard.parentNode ? sim._tableCard : stageCard; after.parentNode.insertBefore(logCard, after.nextSibling);
+    }
+    function renderLogCard() {
+      if (!logCard) return; var L = SimKit._session.log;
+      logBody.textContent = L.length ? L.slice().reverse().map(logLine).join('\n') : 'Nothing logged yet. Every slip shows up here the moment it happens, with the time and the trial number.';
+      var n = L.filter(function (e) { return e.kind === 'slip'; }).length; logCount.textContent = n ? '  (' + n + ' slip' + (n > 1 ? 's' : '') + ')' : '';
+    }
+    sim.log = function (text, kind) {        // kind: 'slip' (a mistake, the default) or 'info' (a step)
+      var e = { time: new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit', second: '2-digit' }), trial: sim._trial, kind: kind || 'slip', text: String(text) };
+      SimKit._session.log.push(e); buildLogCard(); renderLogCard(); return e;
+    };
+    sim.trial = function () { return sim._trial; };
+    sim.newTrial = function () { if (SimKit._session.log.length > sim._logStart || sim.t > 0) { sim._trial++; sim._logStart = SimKit._session.log.length; } return sim._trial; };
+    sim.trialLog = function (kind) { return SimKit._session.log.filter(function (e) { return e.trial === sim._trial && (!kind || e.kind === kind); }); };
+    function copyText(text, btn) {
+      var label = btn.textContent, done = function () { btn.textContent = 'Copied'; setTimeout(function () { btn.textContent = label; }, 1200); };
+      var fallback = function () { var ta = el('textarea'); ta.value = text; document.body.appendChild(ta); ta.select(); try { document.execCommand('copy'); done(); } catch (e) {} document.body.removeChild(ta); };
+      if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(text).then(done, fallback); else fallback();
+    }
+    sim._copyText = copyText;
+    // Text drawn on the picture, in reading order. Lines that share a left edge (a worked-analysis column) stay together.
+    function stageText() {
+      var T = (sim._stageText || []).filter(function (t) { return t.s.trim(); }), groups = {}, blocks = [], rest = [];
+      T.forEach(function (t) { var k = t.a + ':' + Math.round(t.x / 3); (groups[k] = groups[k] || []).push(t); });
+      Object.keys(groups).forEach(function (k) { var g = groups[k]; if (g.length >= 3) blocks.push(g); else rest = rest.concat(g); });
+      var top = function (g) { return Math.min.apply(null, g.map(function (t) { return t.y; })); };
+      blocks.sort(function (a, b) { return top(a) - top(b); });
+      function lines(g) { g.sort(function (a, b) { return Math.abs(a.y - b.y) < 4 ? a.x - b.x : a.y - b.y; }); var L = [], cur = null; g.forEach(function (t) { if (cur && Math.abs(t.y - cur.y) < 4) cur.s += '   ' + t.s; else { cur = { y: t.y, s: t.s }; L.push(cur); } }); return L.map(function (l) { return l.s; }); }
+      var out = blocks.map(function (g) { return lines(g).join('\n'); });
+      if (rest.length) out.push(lines(rest).join('\n'));
+      return out.join('\n\n');
+    }
+    sim.stageText = stageText;
+    function readoutText() { var L = []; for (var k in sim._ro) { var r = sim._ro[k]; if (r.box.classList.contains('sk-hide')) continue; L.push(r.label.textContent + ': ' + r.num.textContent + (r.unit.textContent ? ' ' + r.unit.textContent : '')); } return L.join('\n'); }
+    function controlText() { var L = []; (def.controls || []).forEach(function (c) { var C = sim._ctl[c.id]; if (!c.id || !C || C.box.classList.contains('sk-hide') || c.type === 'toggle') return; var v = sim.values[c.id]; if (c.type === 'select') { var o = (c.options || []).filter(function (x) { return String(x.value) === String(v); })[0]; v = o ? o.label : v; } else if (c.format) v = c.format(v, sim); else v = v + (c.unit ? ' ' + c.unit : ''); L.push(c.label + ': ' + v); }); return L.join('\n'); }
+    bCopyCalc.addEventListener('click', function () {
+      sim.render();
+      var parts = [(def.title || 'Simulation') + '   (' + new Date().toLocaleString() + ')'];
+      var ct = controlText(); if (ct) parts.push('Settings\n' + ct);
+      var rt = readoutText(); if (rt) parts.push('Measurements\n' + rt);
+      var st = stageText(); if (st) parts.push('On the picture (worked steps and labels)\n' + st);
+      if (def.table && sim.rows.length) parts.push('Data table\n' + sim._tableText('\t'));
+      if (SimKit._session.log.length) parts.push('Lab log\n' + logText());
+      copyText(parts.join('\n\n'), bCopyCalc);
+    });
 
     /* ---- sim API ---- */
     sim.get = function (id) { return sim.values[id]; };
@@ -847,7 +912,7 @@ details.sk-about summary{cursor:pointer;font-weight:700}
 
     bPlay.addEventListener('click', function () { if (sim.running) sim.pause(); else sim.play(); });
     bStep.addEventListener('click', function () { sim.pause(); advance(def.stepSize || 10); sim._redraw = true; });
-    bReset.addEventListener('click', function () { sim.reset(!!def.resetKeepsControls); if (def.autoplay !== false) sim.play(); });
+    bReset.addEventListener('click', function () { sim.newTrial(); sim.reset(!!def.resetKeepsControls); if (def.autoplay !== false) sim.play(); });
     spSel.addEventListener('change', function () { sim.speed = Number(spSel.value); });
 
     // pointer input on the stage, in stage units
@@ -869,7 +934,9 @@ details.sk-about summary{cursor:pointer;font-weight:700}
     var ctx = canvas.getContext('2d'), last = null, acc = 0, lastClock = '';
     function render() {
       var k = sizeCanvas(); ctx.setTransform(k, 0, 0, k, 0, 0); ctx.clearRect(0, 0, W, H);
+      SimKit._cap = []; SimKit._capCtx = ctx;
       if (def.draw) def.draw(sim, ctx);
+      sim._stageText = SimKit._cap; SimKit._cap = null;
       if (def.update) def.update(sim);
       for (var g in sim._graphs) if (sim._graphs[g].dirty) sim._graphs[g].draw();
       var cs = def.clock === false ? '' : (def.clock ? def.clock(sim) : 'Time ' + sim.t.toFixed(1) + ' s');
@@ -889,6 +956,7 @@ details.sk-about summary{cursor:pointer;font-weight:700}
     root.addEventListener('resize', function () { for (var g in sim._graphs) sim._graphs[g].dirty = true; sim._redraw = true; });
     sim.advance = advance; sim.render = render; SimKit.last = sim;     // exposed for testing
 
+    if (def.labLog) { buildLogCard(); renderLogCard(); }
     if (def.init) def.init(sim);
     render();
     if (!sim.running) bPlay.textContent = 'Play';
@@ -896,6 +964,9 @@ details.sk-about summary{cursor:pointer;font-weight:700}
     return sim;
   };
 
+  // One page load = one lab session. The log lives here so it survives Reset, and SimKit.once keeps an unknown fixed for the session.
+  SimKit._session = { log: [], once: {} };
+  SimKit.once = function (key, make) { var o = SimKit._session.once; if (!(key in o)) o[key] = make(); return o[key]; };
   root.SimKit = SimKit;
   if (typeof module !== 'undefined' && module.exports) module.exports = SimKit;
 })(typeof window !== 'undefined' ? window : globalThis);
@@ -950,7 +1021,7 @@ SimKit.credit = "Generated by Andrew Irvine. Free to use, share and adapt with c
     },
     init: function (sim) { sim.state.p = 0; sim.message('Press Play to tip the metal into the acid.'); },
     onControl: function (sim, id) { if (id !== 'show') sim.reset(true); },
-    step: function (sim, dt) { var st = sim.state; if (st.p < 1) { st.p = Math.min(1, st.p + dt / 6); if (st.p >= 1) sim.message(calc(sim).over ? 'Too much gas: the 100 mL tube overflowed. Use less metal.' : 'Reaction finished. Read the volume.'); else sim.message(''); } },
+    step: function (sim, dt) { var st = sim.state; if (st.p < 1) { st.p = Math.min(1, st.p + dt / 6); if (calc(sim).over && st.p * calc(sim).V > 100 && !st.overLogged) { st.overLogged = true; sim.log('Too much gas: the 100 mL tube filled and hydrogen bubbled out of the bottom into the trough (' + sim.get('mass').toFixed(3) + ' g ' + sim.get('metal') + ').'); } if (st.p >= 1) sim.message(calc(sim).over ? 'Too much gas: the tube overflowed and some hydrogen escaped. The reading stops at 100 mL.' : 'Reaction finished. Read the volume.'); else sim.message(''); } },
     update: function (sim) { var c = calc(sim); sim.readout('V', Math.min(100, c.V * sim.state.p)); sim.readout('pw', c.pw); },
     draw: function (sim, ctx) {
       var st = sim.state, c = calc(sim), V = Math.min(100, c.V * st.p), show = sim.get('show'), i;
@@ -969,14 +1040,14 @@ SimKit.credit = "Generated by Andrew Irvine. Free to use, share and adapt with c
       var x = 330, y = 16; function line(t, o) { o = o || {}; y += o.gap || 24; D.text(ctx, t, x, y, { size: o.size || 14, bold: o.bold, color: o.color || '#16202b' }); }
       line(c.m.eq, { bold: true, size: 15.5 });
       if (st.p < 1) { line('Run the reaction, then read the gas volume.', { color: '#51606f', gap: 32 }); return; }
-      if (c.over) { line('The gas overflowed the tube. Use less metal.', { color: C.red, bold: true, gap: 32 }); return; }
+      if (c.over) line('The tube overflowed: hydrogen escaped, so the 100 mL reading is too small.', { color: C.red, bold: true, gap: 28 });
       if (!show) { line('1. P(H₂) = room pressure − water vapor pressure.', { gap: 34 }); line('2. Convert mL to L and °C to K.'); line('3. n = PV ÷ RT   (R = 62.36 L·mmHg/mol·K).'); line('4. Compare with the moles expected from the mass of metal.'); line('5. Molar volume at STP = V(STP) ÷ n.'); return; }
-      var Tk = c.T + 273.15, Vl = c.V / 1000, nexp = Vl * c.ph / (R * Tk), Vstp = Vl * (c.ph / 760) * (273.15 / Tk), nwrong = Vl * c.P / (R * Tk);
+      var Tk = c.T + 273.15, Vl = Math.min(c.V, 100) / 1000, nexp = Vl * c.ph / (R * Tk), Vstp = Vl * (c.ph / 760) * (273.15 / Tk), nwrong = Vl * c.P / (R * Tk);
       line('Dalton’s law:  P(H₂) = ' + c.P + ' − ' + c.pw.toFixed(1) + ' = ' + c.ph.toFixed(1) + ' mmHg', { bold: true, color: C.blue, gap: 32 });
-      line('V = ' + c.V.toFixed(1) + ' mL = ' + Vl.toFixed(4) + ' L       T = ' + c.T + ' + 273.15 = ' + Tk.toFixed(2) + ' K');
-      line('n = PV ÷ RT = (' + c.ph.toFixed(1) + ')(' + Vl.toFixed(4) + ') ÷ (62.36)(' + Tk.toFixed(2) + ')');
+      line('V = ' + (Vl * 1000).toFixed(1) + ' mL = ' + Vl.toFixed(4) + ' L       T = ' + c.T + ' + 273.15 = ' + Tk.toFixed(2) + ' K');
+      line('n = PV ÷ RT = (' + c.ph.toFixed(1) + ' mmHg)(' + Vl.toFixed(4) + ' L) ÷ (62.36 L·mmHg/mol·K)(' + Tk.toFixed(2) + ' K)', { size: 13 });
       line('n(H₂) = ' + f(nexp) + ' mol', { bold: true, size: 16, color: C.red });
-      line('Expected from the metal: ' + c.mass.toFixed(3) + ' g ÷ ' + c.m.M.toFixed(2) + ' g/mol' + (c.m.h !== 1 ? ' × 3/2' : '') + ' = ' + f(c.n) + ' mol H₂  ✓', { size: 13.5 });
+      line('Expected from the metal: ' + c.mass.toFixed(3) + ' g ÷ ' + c.m.M.toFixed(2) + ' g/mol' + (c.m.h !== 1 ? ' × 3/2' : '') + ' = ' + f(c.n) + ' mol H₂' + (c.over ? '  ✗ yours is low' : '  ✓'), { size: 13.5, color: c.over ? C.red : undefined });
       line('At STP the dry gas would fill ' + (Vstp * 1000).toFixed(1) + ' mL:', { gap: 32 }); line('molar volume = ' + (Vstp * 1000).toFixed(1) + ' mL ÷ ' + f(nexp) + ' mol = ' + (Vstp / nexp).toFixed(2) + ' L/mol', { bold: true });
       line('If you forget the water vapor: n = ' + f(nwrong) + ' mol, which is ' + ((nwrong / nexp - 1) * 100).toFixed(1) + '% too high.', { size: 13, color: '#51606f', gap: 32 });
     }
