@@ -81,6 +81,7 @@ details.sk-about summary{cursor:pointer;font-weight:700;min-height:var(--sk-tap)
 .sk-foot{color:var(--sk-soft);font-size:.875rem;margin-top:14px;display:flex;flex-wrap:wrap;gap:8px;justify-content:space-between;align-items:center}
 .sk-credit{color:var(--sk-soft);font-size:.875rem;margin-top:6px}
 .sk-foot button{font:inherit;background:none;border:none;color:var(--sk-accent-text);cursor:pointer;text-decoration:underline;padding:0 4px;min-height:var(--sk-tap)}
+.sk-foot .sk-lang{font-weight:600;color:var(--sk-accent-text);padding:0 4px;min-height:var(--sk-tap);display:inline-flex;align-items:center}
 .sk-hide{display:none !important}
 @media (max-width:860px){.sk-main{grid-template-columns:minmax(0,1fr)}.sk-col{display:contents}.sk-col>*{order:3;min-width:0}.sk-col>.sk-stagecard{order:1}.sk-right>*{order:2}.sk-wrap{padding:8px 10px 24px}.sk-stagecard{padding:6px}.sk-head h1{font-size:1.3em}.sk-card{padding:12px}}
 @media print{.sk-transport,.sk-foot button{display:none}}
@@ -718,6 +719,7 @@ button:focus-visible,input:focus-visible,select:focus-visible,summary:focus-visi
     canvas.setAttribute('role', 'img'); canvas.setAttribute('aria-label', def.stageLabel || ((def.title || 'Simulation') + ' animation'));
     stageCard.appendChild(canvas); left.appendChild(stageCard);
     var bar = el('div', 'sk-transport'); stageCard.appendChild(bar);
+    var TIME_WORD = 'Time ';
     var bPlay = el('button', 'sk-btn sk-primary', 'Pause'), bStep = el('button', 'sk-btn', 'Step'), bReset = el('button', 'sk-btn', 'Reset');
     bPlay.type = bStep.type = bReset.type = 'button';
     var spLab = el('label', '', 'Speed '), spSel = el('select');
@@ -962,7 +964,14 @@ button:focus-visible,input:focus-visible,select:focus-visible,summary:focus-visi
     var foot = el('div', 'sk-foot'); foot.appendChild(el('span', '', def.footer || 'Runs on this computer only. Nothing is sent anywhere.'));
     var bBig = el('button', '', 'Larger text'); bBig.type = 'button';
     bBig.addEventListener('click', function () { var on = document.body.classList.toggle('sk-big'); bBig.textContent = on ? 'Normal text' : 'Larger text'; for (var k in sim._graphs) sim._graphs[k].dirty = true; });
-    foot.appendChild(bBig); wrap.appendChild(foot);
+    foot.appendChild(bBig);
+    // Language switch. build.py sets SimKit.altLang for sims that also come in another language.
+    // It is shown only on the website, because a saved copy of one sim has no other-language file beside it.
+    if (SimKit.altLang && /^https?:$/.test(location.protocol)) {
+      var aLang = el('a', 'sk-lang', SimKit.altLang.label); aLang.href = SimKit.altLang.href; aLang.lang = SimKit.altLang.lang || ''; aLang.hreflang = SimKit.altLang.lang || '';
+      foot.appendChild(aLang);
+    }
+    wrap.appendChild(foot);
     // Credit and license line. The words come from credit.txt, which build.py copies in as SimKit.credit.
     if (SimKit.credit) wrap.appendChild(el('div', 'sk-credit', SimKit.credit));
 
@@ -1073,7 +1082,7 @@ button:focus-visible,input:focus-visible,select:focus-visible,summary:focus-visi
       sim._redraw = true;
     };
 
-    bPlay.addEventListener('click', function () { if (sim.running) { sim.pause(); saidEl.textContent = 'Paused' + (clock.textContent ? ' at ' + clock.textContent.replace(/^Time /, '') : '') + '. Step moves on a little at a time.'; } else { sim.play(); saidEl.textContent = 'Running.'; } saidAt = Date.now(); });
+    bPlay.addEventListener('click', function () { if (sim.running) { sim.pause(); saidEl.textContent = 'Paused' + (clock.textContent ? ' at ' + clock.textContent.replace(TIME_WORD, '') : '') + '. Step moves on a little at a time.'; } else { sim.play(); saidEl.textContent = 'Running.'; } saidAt = Date.now(); });
     bStep.addEventListener('click', function () { sim.pause(); advance(def.stepSize || 10); sim._redraw = true; sim._afterStep = true; });
     bReset.addEventListener('click', function () { sim.newTrial(); sim.reset(!!def.resetKeepsControls); if (def.autoplay !== false) sim.play(); else if (def.transport !== false) sim.pause(); saidEl.textContent = 'Reset: back to the start.'; });
     spSel.addEventListener('change', function () { sim.speed = Number(spSel.value); });
@@ -1132,12 +1141,12 @@ button:focus-visible,input:focus-visible,select:focus-visible,summary:focus-visi
       }
       if (def.update) def.update(sim);
       for (var g in sim._graphs) if (sim._graphs[g].dirty) sim._graphs[g].draw();
-      if (sim._afterStep) { sim._afterStep = false; saidEl.textContent = 'Stepped forward' + (clock.textContent ? ' to ' + clock.textContent.replace(/^Time /, '') : '') + '.'; saidAt = Date.now(); }
+      if (sim._afterStep) { sim._afterStep = false; saidEl.textContent = 'Stepped forward' + (clock.textContent ? ' to ' + clock.textContent.replace(TIME_WORD, '') : '') + '.'; saidAt = Date.now(); }
       if (sim._saidPending) { var sp = sim._saidPending; sim._saidPending = null; sim._saidLater = null; composeSaid(sp); }
       else if (sim.running && def.transport !== false && !sim._saidLater && saidAt && Date.now() - saidAt > 8000 && saidEl.textContent && saidEl.textContent !== 'Running.') { saidEl.textContent = ''; }
       else if (sim._saidLater && Date.now() >= sim._saidLater.at) { var sl = sim._saidLater.p; sim._saidLater = null; if (sim.running) composeSaid(sl); }
       moreCount();
-      var cs = def.clock === false ? '' : (def.clock ? def.clock(sim) : 'Time ' + sim.t.toFixed(1) + ' s');
+      var cs = def.clock === false ? '' : (def.clock ? def.clock(sim) : TIME_WORD + sim.t.toFixed(1) + ' s');
       if (cs !== lastClock) { clock.textContent = cs; lastClock = cs; }
     }
     function frame(now) {
@@ -1172,12 +1181,15 @@ button:focus-visible,input:focus-visible,select:focus-visible,summary:focus-visi
 </script>
 <script>
 SimKit.credit = "Generated by Andrew Irvine. Free to use, share and adapt with credit. Not for sale. License: PolyForm Noncommercial 1.0.0.";
+SimKit.altLang = {"href": "es/organic-functional-groups.html", "label": "Español", "lang": "es-MX"};
 // TITLE: Organic Functional Groups and Naming
 // Build a carbon chain, add a functional group, and see the full structure, the name and the formula. Then practice spotting the groups.
 (function () {
   'use strict';
   var C = SimKit.colors, D = SimKit.draw, grey = '#51606f', RED = '#c0392b';
   var PRE = ['', 'meth', 'eth', 'prop', 'but', 'pent', 'hex', 'hept', 'oct'];
+  // Word order of two-part names lives in one string, so a translation can reorder it.
+  function nameFrom(t, a, b) { return t.replace('{a}', a).replace('{b}', b || ''); }
   var FAM = {
     alkane: { label: 'Alkane (single bonds only)', min: 1, group: 'C–C single bonds only', gen: 'CₙH₂ₙ₊₂', note: 'Saturated: every carbon holds as many hydrogens as it can. Nonpolar, so only London dispersion forces. Boiling point rises with chain length.' },
     alkene: { label: 'Alkene (C=C double bond)', min: 2, pos: 1, group: 'C=C double bond', gen: 'CₙH₂ₙ', note: 'Unsaturated: the double bond means two fewer hydrogens. The carbons of the double bond are flat (trigonal planar, 120°).' },
@@ -1199,7 +1211,7 @@ SimKit.credit = "Generated by Andrew Irvine. Free to use, share and adapt with c
     var F = FAM[fam], i, nodes = [], bonds = [], name, p; n = Math.max(n, F.min);
     function chain(k) { for (var j = 0; j < k; j++) { if (nodes.length) bonds.push(1); nodes.push({ el: 'C', subs: [] }); } }
     if (fam === 'ether') { n = Math.min(n, 4); n2 = Math.min(n2, 4); chain(n); bonds.push(1); nodes.push({ el: 'O', subs: [], fg: 1 }); chain(n2); var a = PRE[n] + 'yl', b = PRE[n2] + 'yl'; name = n === n2 ? 'di' + a + ' ether' : [a, b].sort().join(' ') + ' ether'; return { nodes: nodes, bonds: bonds, name: name, n: n }; }
-    if (fam === 'ester') { n = Math.min(n, 6); n2 = Math.min(n2, 4); chain(n); nodes[n - 1].subs.push({ t: 'O', o: 2, fg: 1 }); nodes[n - 1].fgc = 1; bonds.push(1); nodes.push({ el: 'O', subs: [], fg: 1 }); chain(n2); return { nodes: nodes, bonds: bonds, name: PRE[n2] + 'yl ' + PRE[n] + 'anoate', n: n }; }
+    if (fam === 'ester') { n = Math.min(n, 6); n2 = Math.min(n2, 4); chain(n); nodes[n - 1].subs.push({ t: 'O', o: 2, fg: 1 }); nodes[n - 1].fgc = 1; bonds.push(1); nodes.push({ el: 'O', subs: [], fg: 1 }); chain(n2); return { nodes: nodes, bonds: bonds, name: nameFrom('{b}yl {a}anoate', PRE[n], PRE[n2]), n: n }; }
     chain(n); var pmax = fam === 'ketone' ? Math.max(2, Math.ceil(n / 2)) : fam === 'alkene' || fam === 'alkyne' ? Math.max(1, Math.floor(n / 2)) : Math.ceil(n / 2); p = SimKit.clamp(pos, F.pos || 1, pmax);
     if (fam === 'alkane') name = PRE[n] + 'ane';
     else if (fam === 'alkene' || fam === 'alkyne') { bonds[p - 1] = fam === 'alkene' ? 2 : 3; name = (n > 3 ? p + '-' : '') + PRE[n] + (fam === 'alkene' ? 'ene' : 'yne'); }
@@ -1208,7 +1220,7 @@ SimKit.credit = "Generated by Andrew Irvine. Free to use, share and adapt with c
     else if (fam === 'amine') { nodes[p - 1].subs.push({ t: 'NH₂', o: 1, fg: 1 }); name = (n > 2 ? p + '-' : '') + PRE[n] + 'anamine'; }
     else if (fam === 'aldehyde') { nodes[0].subs.push({ t: 'O', o: 2, fg: 1 }); nodes[0].fgc = 1; name = PRE[n] + 'anal'; p = 1; }
     else if (fam === 'ketone') { nodes[p - 1].subs.push({ t: 'O', o: 2, fg: 1 }); nodes[p - 1].fgc = 1; name = (n > 4 ? p + '-' : '') + PRE[n] + 'anone'; }
-    else if (fam === 'acid') { nodes[0].subs.push({ t: 'O', o: 2, fg: 1 }); nodes[0].subs.push({ t: 'OH', o: 1, fg: 1 }); nodes[0].fgc = 1; name = PRE[n] + 'anoic acid'; p = 1; }
+    else if (fam === 'acid') { nodes[0].subs.push({ t: 'O', o: 2, fg: 1 }); nodes[0].subs.push({ t: 'OH', o: 1, fg: 1 }); nodes[0].fgc = 1; name = nameFrom('{a}anoic acid', PRE[n]); p = 1; }
     else if (fam === 'amide') { nodes[0].subs.push({ t: 'O', o: 2, fg: 1 }); nodes[0].subs.push({ t: 'NH₂', o: 1, fg: 1 }); nodes[0].fgc = 1; name = PRE[n] + 'anamide'; p = 1; }
     return { nodes: nodes, bonds: bonds, name: name, n: n, p: p, pmax: pmax };
   }
