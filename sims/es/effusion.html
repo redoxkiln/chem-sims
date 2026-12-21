@@ -1238,8 +1238,8 @@ SimKit.altLang = {"href": "../effusion.html", "label": "English", "lang": "en"};
       title: 'Corridas (se agrega una fila cuando ha escapado la mitad de ambos gases)',
       emptyText: 'Aún no hay corridas.',
       columns: [
-        { id: 'a', label: 'Gas A' }, { id: 'tA', label: 'Tiempo de media fuga de A', unit: 's', fixed: 1 },
-        { id: 'b', label: 'Gas B' }, { id: 'tB', label: 'Tiempo de media fuga de B', unit: 's', fixed: 1 },
+        { id: 'a', label: 'Gas A' }, { id: 'tA', label: 'Tiempo en que escapa la mitad de A', unit: 's', fixed: 1 },
+        { id: 'b', label: 'Gas B' }, { id: 'tB', label: 'Tiempo en que escapa la mitad de B', unit: 's', fixed: 1 },
         { id: 'ratio', label: 'tB ÷ tA', sig: 3 }]
     },
     about: {
@@ -1250,7 +1250,7 @@ SimKit.altLang = {"href": "../effusion.html", "label": "English", "lang": "en"};
         'Las masas molares son valores reales.'
       ],
       limits: [
-        'El modelo es plano (dos dimensiones), va más lento y usa 400 puntos de cada gas, así que las corridas repetidas difieren varios por ciento. Corre cada par más de una vez y promedia.',
+        'El modelo es plano (dos dimensiones), va más lento y usa 400 puntos de cada gas, así que las corridas repetidas difieren en un pequeño porcentaje. Corre cada par más de una vez y promedia.',
         'Los puntos rebotan en las paredes en direcciones al azar, como lo hacen las partículas en una pared real y rugosa. No chocan entre sí. Eso coincide con la efusión real, en la que el agujero es pequeño comparado con la distancia que recorren las partículas entre choques.',
         'Afuera del agujero hay vacío, así que nada regresa.'
       ],

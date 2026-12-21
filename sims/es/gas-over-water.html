@@ -1212,12 +1212,12 @@ SimKit.altLang = {"href": "../gas-over-water.html", "label": "English", "lang": 
       { id: 'show', type: 'toggle', label: 'Mostrar los pasos resueltos', value: false }
     ],
     readouts: [{ id: 'V', label: 'Volumen de gas en el tubo', unit: 'mL', fixed: 1 }, { id: 'pw', label: 'Presión de vapor del agua a esta temperatura', unit: 'mmHg', fixed: 1 }],
-    table: { title: 'Tabla de datos', columns: [{ id: 'metal', label: 'Metal' }, { id: 'mass', label: 'Masa', unit: 'g', fixed: 3 }, { id: 'V', label: 'Volumen de gas', unit: 'mL', fixed: 1 }, { id: 'T', label: 'Temperatura', unit: '°C', fixed: 0 }, { id: 'P', label: 'Presión del salón', unit: 'mmHg', fixed: 0 }, { id: 'pw', label: 'Vapor de agua', unit: 'mmHg', fixed: 1 }],
+    table: { title: 'Tabla de datos', columns: [{ id: 'metal', label: 'Metal' }, { id: 'mass', label: 'Masa', unit: 'g', fixed: 3 }, { id: 'V', label: 'Volumen de gas', unit: 'mL', fixed: 1 }, { id: 'T', label: 'Temperatura', unit: '°C', fixed: 0 }, { id: 'P', label: 'Presión ambiente', unit: 'mmHg', fixed: 0 }, { id: 'pw', label: 'Vapor de agua', unit: 'mmHg', fixed: 1 }],
       record: function (sim) { var c = calc(sim); if (sim.state.p < 1) { sim.message('Primero deja que la reacción termine.'); return null; } return { metal: sim.get('metal'), mass: c.mass, V: Math.min(c.V, 100), T: c.T, P: c.P, pw: c.pw }; } },
     about: {
       model: [
         'El metal reacciona por completo con ácido clorhídrico en exceso y el hidrógeno queda atrapado sobre agua en un tubo de gas.',
-        'Ley de Dalton: el gas atrapado es una mezcla. P(total) = P(hidrógeno) + P(vapor de agua). Con los niveles de agua dentro y fuera del tubo igualados, P(total) es igual a la presión del salón.',
+        'Ley de Dalton: el gas atrapado es una mezcla. P(total) = P(hidrógeno) + P(vapor de agua). Con los niveles de agua dentro y fuera del tubo igualados, P(total) es igual a la presión ambiente.',
         'La presión de vapor del agua depende solo de la temperatura. Los valores son medidos.',
         'Luego PV = nRT para el hidrógeno seco, con T en kelvin y V en litros. R = 62.36 L·mmHg/(mol·K) = 0.08206 L·atm/(mol·K).',
         'El volumen molar en TPE usa la ley combinada de los gases para llevar el gas seco a 273.15 K y 760 mmHg: 22.41 L/mol para un gas ideal.'
@@ -1226,7 +1226,7 @@ SimKit.altLang = {"href": "../gas-over-water.html", "label": "English", "lang": 
         'El hidrógeno se trata como un gas ideal que no se disuelve en el agua.',
         'Los niveles de agua se toman como ya igualados. En un tubo real tienes que subirlo o bajarlo, o corregir por la diferencia de altura.',
         'El tubo tiene capacidad de 100 mL. El gas que exceda eso se pierde.',
-        'La velocidad de la reacción es solo ilustrativa.'
+        'La rapidez de la reacción es solo ilustrativa.'
       ],
       tryThis: [
         'Haz reaccionar 0.040 g de magnesio. ¿Cuántos moles de H₂ deberían formarse? ¿Coincide el volumen medido una vez que corriges por el vapor de agua?',
@@ -1252,13 +1252,13 @@ SimKit.altLang = {"href": "../gas-over-water.html", "label": "English", "lang": 
       if (st.p > 0 && st.p < 1) for (i = 0; i < 8; i++) { var ph = (st.p * 9 + i * 0.13) % 1; ctx.beginPath(); ctx.arc(tx + 8 + (i * 11) % 30, bot - 8 - ph * (bot - top - gasH - 10), 3, 0, 6.3); ctx.strokeStyle = '#51606f'; ctx.stroke(); }
       if (st.p < 1) { ctx.fillStyle = '#9aa3ad'; ctx.fillRect(tx + 14, bot - 8, 16 * (1 - st.p), 5); }
       if (V > 1) { D.text(ctx, 'H₂ + vapor de H₂O', tx - 8, top + gasH / 2 + 4, { size: 12, align: 'right', color: '#51606f' }); D.text(ctx, V.toFixed(1) + ' mL', tx - 8, top + gasH / 2 + 22, { size: 14, bold: true, align: 'right' }); }
-      D.text(ctx, c.T + ' °C', 250, 420, { size: 13, bold: true, align: 'center' }); D.text(ctx, 'salón: ' + c.P + ' mmHg', 165, 482, { size: 12.5, align: 'center', color: '#51606f' });
+      D.text(ctx, c.T + ' °C', 250, 420, { size: 13, bold: true, align: 'center' }); D.text(ctx, 'ambiente: ' + c.P + ' mmHg', 165, 482, { size: 12.5, align: 'center', color: '#51606f' });
       // steps
       var x = 330, y = 16; function line(t, o) { o = o || {}; y += o.gap || 24; D.text(ctx, t, x, y, { size: o.size || 14, bold: o.bold, color: o.color || '#16202b' }); }
       line(c.m.eq, { bold: true, size: 15.5 });
       if (st.p < 1) { line('Haz la reacción y luego lee el volumen de gas.', { color: '#51606f', gap: 32 }); return; }
       if (c.over) line('El tubo se desbordó: escapó hidrógeno, así que la lectura de 100 mL es demasiado pequeña.', { color: C.red, bold: true, gap: 28 });
-      if (!show) { line('1. P(H₂) = presión del salón − presión de vapor del agua.', { gap: 34 }); line('2. Convierte mL a L y °C a K.'); line('3. n = PV ÷ RT   (R = 62.36 L·mmHg/mol·K).'); line('4. Compara con los moles esperados según la masa del metal.'); line('5. Volumen molar en TPE = V(TPE) ÷ n.'); return; }
+      if (!show) { line('1. P(H₂) = presión ambiente − presión de vapor del agua.', { gap: 34 }); line('2. Convierte mL a L y °C a K.'); line('3. n = PV ÷ RT   (R = 62.36 L·mmHg/mol·K).'); line('4. Compara con los moles esperados según la masa del metal.'); line('5. Volumen molar en TPE = V(TPE) ÷ n.'); return; }
       var Tk = c.T + 273.15, Vl = Math.min(c.V, 100) / 1000, nexp = Vl * c.ph / (R * Tk), Vstp = Vl * (c.ph / 760) * (273.15 / Tk), nwrong = Vl * c.P / (R * Tk);
       line('Ley de Dalton:  P(H₂) = ' + c.P + ' − ' + c.pw.toFixed(1) + ' = ' + c.ph.toFixed(1) + ' mmHg', { bold: true, color: C.blue, gap: 32 });
       line('V = ' + (Vl * 1000).toFixed(1) + ' mL = ' + Vl.toFixed(4) + ' L       T = ' + c.T + ' + 273.15 = ' + Tk.toFixed(2) + ' K');

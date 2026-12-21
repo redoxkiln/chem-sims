@@ -1204,8 +1204,8 @@ SimKit.altLang = {"href": "../gravimetric-carbonate-lab.html", "label": "English
     else if (st.stage === 1) { st.stage = 2; st.anim = 1; sim.message(st.short ? 'Filtrado. Una gota de prueba de BaCl₂ en el filtrado transparente lo vuelve a enturbiar: parte del carbonato nunca precipitó.' : 'Filtrado y enjuagado con un poco de agua desionizada. Una gota de prueba de BaCl₂ en el filtrado se queda transparente. Ahora seca y pesa.'); }
     else if (st.stage === 2) { st.mis = mis; if (mis === 'wet') sim.log('Se pesó el papel filtro antes de que estuviera completamente seco.'); else if (mis === 'lost') sim.log('Quedó algo de sólido en la pared del vaso y en la varilla de agitación.');
       var ppt = st.nPpt * M_PPT * (mis === 'lost' ? 0.9 : 1) - 0.004; st.final = r2(st.paper + ppt + (mis === 'wet' ? 0.06 + Math.random() * 0.05 : 0) + (Math.random() - 0.5) * 0.008); st.stage = 3;
-      sim.message(mis === 'wet' ? 'Se pesó cuando el papel todavía estaba húmedo.' : mis === 'lost' ? 'Secado y pesado, pero quedó algo de sólido en la pared del vaso y en la varilla de agitación.' : 'Secado en la estufa a baja temperatura y pesado.'); }
-    else sim.message('Esta corrida terminó. Regístrala y luego presiona Reiniciar para una muestra nueva de la misma desconocida.');
+      sim.message(mis === 'wet' ? 'Se pesó cuando el papel todavía estaba húmedo.' : mis === 'lost' ? 'Secado y pesado, pero quedó algo de sólido en la pared del vaso y en la varilla de agitación.' : 'Secado en el horno de secado a baja temperatura y pesado.'); }
+    else sim.message('Esta corrida terminó. Regístrala y luego presiona Reiniciar para pesar otra porción de la misma muestra desconocida.');
   }
 
   SimKit.create({
@@ -1222,24 +1222,24 @@ SimKit.altLang = {"href": "../gravimetric-carbonate-lab.html", "label": "English
       { id: 'steps', type: 'toggle', label: 'Mostrar el análisis resuelto', value: false, hint: 'Déjalo apagado para hacer primero tú los cálculos.' },
       { id: 'reveal', type: 'toggle', label: 'Pedir la identidad de la desconocida', value: false }
     ],
-    readouts: [{ id: 'm', label: 'Desconocida', unit: 'g', fixed: 2 }, { id: 'p', label: 'Papel filtro', unit: 'g', fixed: 2 }, { id: 'pp', label: 'Papel + sólido seco', unit: 'g', fixed: 2 }],
-    table: { title: 'Tabla de datos', columns: [{ id: 'm', label: 'Desconocida', unit: 'g', fixed: 2 }, { id: 'V', label: 'BaCl₂ agregado', unit: 'mL', fixed: 1 }, { id: 'p', label: 'Papel filtro', unit: 'g', fixed: 2 }, { id: 'pp', label: 'Papel + sólido', unit: 'g', fixed: 2 }, { id: 'note', label: 'Notas' }],
+    readouts: [{ id: 'm', label: 'Muestra desconocida', unit: 'g', fixed: 2 }, { id: 'p', label: 'Papel filtro', unit: 'g', fixed: 2 }, { id: 'pp', label: 'Papel + sólido seco', unit: 'g', fixed: 2 }],
+    table: { title: 'Tabla de datos', columns: [{ id: 'm', label: 'Muestra desconocida', unit: 'g', fixed: 2 }, { id: 'V', label: 'BaCl₂ agregado', unit: 'mL', fixed: 1 }, { id: 'p', label: 'Papel filtro', unit: 'g', fixed: 2 }, { id: 'pp', label: 'Papel + sólido', unit: 'g', fixed: 2 }, { id: 'note', label: 'Notas' }],
       emptyText: 'Termina los tres pasos y luego presiona Registrar dato.',
       record: function (sim) { var st = sim.state, mis = st.mis;   /* what actually happened in this run, not what the menu says now */ if (st.stage < 3) { sim.message('Primero termina la corrida.'); return null; } return { m: st.m, V: st.V, p: st.paper, pp: st.final, note: (st.short ? 'prueba del filtrado turbia' : 'prueba del filtrado transparente') + (mis === 'wet' ? ', húmedo' : mis === 'lost' ? ', quedó sólido' : '') }; } },
     about: {
       model: [
-        'Ecuación iónica neta: Ba²⁺(aq) + CO₃²⁻(aq) → BaCO₃(s). El catión de la desconocida y los iones cloruro son espectadores.',
-        'Un mol de BaCO₃ (197.34 g) contiene un mol de CO₃²⁻ (60.01 g). Masa de carbonato = masa del sólido ÷ 197.34 × 60.01. Porcentaje de carbonato = masa de carbonato ÷ masa de la desconocida × 100.',
+        'Ecuación iónica neta: Ba²⁺(aq) + CO₃²⁻(aq) → BaCO₃(s). El catión de la muestra desconocida y los iones cloruro son espectadores.',
+        'Un mol de BaCO₃ (197.34 g) contiene un mol de CO₃²⁻ (60.01 g). Masa de carbonato = masa del sólido ÷ 197.34 × 60.01. Porcentaje de carbonato = masa de carbonato ÷ masa de la muestra desconocida × 100.',
         'El ion bario debe estar en exceso para que precipite todo el ion carbonato. Si hay muy poco Ba²⁺, el carbonato se queda en el filtrado, el sólido pesa muy poco y el porcentaje sale bajo.',
         'El cálculo 1 trata toda la muestra como carbonato. Ningún compuesto real tiene tanto, así que el volumen que da, más 5 mL, siempre alcanza.',
-        'La desconocida es uno de tres carbonatos solubles y se mantiene igual hasta que se recarga la página. Las masas molares son valores estándar.',
-        'La balanza mide hasta 0.01 g, y unos cuantos miligramos de sólido se pierden en el agua de lavado, como en el laboratorio real.'
+        'La muestra desconocida es uno de tres carbonatos solubles y se mantiene igual hasta que se recarga la página. Las masas molares son valores estándar.',
+        'La balanza da lecturas con una resolución de 0.01 g, y unos cuantos miligramos de sólido se pierden en el agua de lavado, como en el laboratorio real.'
       ],
       limits: [
-        'Esto es una simulación. Los compuestos de bario disueltos son venenosos. Haz el laboratorio real solo en un laboratorio escolar, con un docente y con goggles.',
+        'Esto es una simulación. Los compuestos de bario disueltos son venenosos. Haz la práctica real solo en un laboratorio escolar, con un profesor y lentes de seguridad (goggles).',
         'Se supone que el sólido es BaCO₃ puro sin nada más atrapado.',
         'El secado se muestra como completo a menos que elijas el error del papel húmedo.',
-        'Con una balanza de 0.01 g y alrededor de medio gramo de sólido, espera un resultado cuidadoso dentro de 2 o 3 por ciento del valor real.'
+        'Con una balanza de 0.01 g y alrededor de medio gramo de sólido, si trabajas con cuidado, espera un resultado que difiera del valor real en no más de 2 o 3 por ciento.'
       ],
       tryThis: [
         'Haz el cálculo 1 para la masa de tu muestra, fija el volumen de BaCl₂ y haz el laboratorio. ¿Qué porcentaje de carbonato obtienes?',
@@ -1250,7 +1250,7 @@ SimKit.altLang = {"href": "../gravimetric-carbonate-lab.html", "label": "English
         '¿Funcionaría este procedimiento para un sulfato desconocido? ¿Cuál sería el sólido?'
       ]
     },
-    init: function (sim) { var st = sim.state; if (!SimKit._gravUnk) SimKit._gravUnk = UNK[Math.floor(Math.random() * UNK.length)]; st.unk = SimKit._gravUnk; setup(sim); sim.message('La desconocida se pesa y se disuelve en unos 20 mL de agua. Fija el volumen de BaCl₂ y luego haz el siguiente paso.'); },
+    init: function (sim) { var st = sim.state; if (!SimKit._gravUnk) SimKit._gravUnk = UNK[Math.floor(Math.random() * UNK.length)]; st.unk = SimKit._gravUnk; setup(sim); sim.message('La muestra desconocida se pesa y se disuelve en unos 20 mL de agua. Fija el volumen de BaCl₂ y luego haz el siguiente paso.'); },
     onControl: function (sim, id) { if (id === 'm') setup(sim); },
     update: function (sim) { var st = sim.state; if (st.anim > 0) { st.anim = Math.max(0, st.anim - 0.012); sim._redraw = true; } sim.readout('m', st.m); sim.readout('p', st.stage >= 1 ? st.paper : NaN); sim.readout('pp', st.final === null ? NaN : st.final); },
     draw: function (sim, ctx) {
@@ -1260,7 +1260,7 @@ SimKit.altLang = {"href": "../gravimetric-carbonate-lab.html", "label": "English
       var bx = 40, bw = 120, top = 300, bot = 440;
       ctx.fillStyle = '#e3f0f8'; ctx.fillRect(bx + 3, 350, bw - 6, bot - 353); if (st.stage === 1) { ctx.fillStyle = 'rgba(255,255,255,' + (0.9 * cloud).toFixed(2) + ')'; ctx.fillRect(bx + 3, 350, bw - 6, bot - 353); }
       ctx.strokeStyle = '#51606f'; ctx.lineWidth = 2; ctx.beginPath(); ctx.moveTo(bx, top); ctx.lineTo(bx, bot); ctx.lineTo(bx + bw, bot); ctx.lineTo(bx + bw, top); ctx.stroke();
-      D.text(ctx, st.stage === 0 ? 'desconocida disuelta en agua' : st.stage === 1 ? 'se forma BaCO₃(s) blanco' : (st.short ? 'filtrado: la gota de prueba se enturbia' : 'filtrado: la gota de prueba se queda transparente'), bx + bw / 2 + 20, bot + 22, { size: 12, align: 'center', color: st.stage >= 2 && st.short ? C.red : grey });
+      D.text(ctx, st.stage === 0 ? 'muestra desconocida disuelta en agua' : st.stage === 1 ? 'se forma BaCO₃(s) blanco' : (st.short ? 'filtrado: la gota de prueba se enturbia' : 'filtrado: la gota de prueba se queda transparente'), bx + bw / 2 + 20, bot + 22, { size: 12, align: 'center', color: st.stage >= 2 && st.short ? C.red : grey });
       // funnel and paper
       var fx = 250, fy = 120; ctx.strokeStyle = '#51606f'; ctx.lineWidth = 2; ctx.beginPath(); ctx.moveTo(fx - 55, fy); ctx.lineTo(fx, fy + 80); ctx.lineTo(fx + 55, fy); ctx.moveTo(fx, fy + 80); ctx.lineTo(fx, fy + 130); ctx.stroke();
       if (st.stage >= 1) { ctx.fillStyle = '#fffdf2'; ctx.beginPath(); ctx.moveTo(fx - 48, fy + 3); ctx.lineTo(fx, fy + 74); ctx.lineTo(fx + 48, fy + 3); ctx.closePath(); ctx.fill(); ctx.strokeStyle = '#c9c2a3'; ctx.lineWidth = 1; ctx.stroke(); }
@@ -1270,11 +1270,11 @@ SimKit.altLang = {"href": "../gravimetric-carbonate-lab.html", "label": "English
       ctx.fillStyle = '#2b3642'; D.roundRect(ctx, 30, 60, 150, 70, 8); ctx.fill(); D.text(ctx, st.stage === 3 ? f2(st.final) + ' g' : st.stage >= 1 ? f2(st.paper) + ' g' : f2(st.m) + ' g', 105, 104, { size: 22, bold: true, align: 'center', color: '#9be7a0' });
       D.text(ctx, st.stage === 3 ? 'papel + sólido seco' : st.stage >= 1 ? 'papel filtro solo' : 'carbonato desconocido', 105, 150, { size: 12, align: 'center', color: grey });
       D.text(ctx, 'Paso ' + Math.min(3, st.stage + 1) + ' de 3: ' + ['agregar BaCl₂', 'filtrar y enjuagar', 'secar y pesar', 'listo'][st.stage], 30, 36, { size: 14, bold: true });
-      if (sim.get('reveal')) D.text(ctx, 'La desconocida es ' + st.unk.name + ', ' + st.unk.f + '.', 30, 488, { size: 13, color: C.blue });
+      if (sim.get('reveal')) D.text(ctx, 'La muestra desconocida es ' + st.unk.name + ', ' + st.unk.f + '.', 30, 488, { size: 13, color: C.blue });
       // panel
       var show = sim.get('steps'); D.text(ctx, show ? 'Análisis resuelto' : 'Tu tarea', x, 34, { size: 16, bold: true }); y = 42;
       if (!show) { line('Ba²⁺(aq) + CO₃²⁻(aq) → BaCO₃(s)', { bold: true }); line('1. Antes de agregar BaCl₂: si toda la muestra fuera CO₃²⁻', { gap: 30 }); line('    (60.01 g/mol), ¿qué volumen de BaCl₂ 0.50 M', { gap: 18 }); line('    reaccionaría con ella? Agrega ese volumen más 5 mL.', { gap: 18 });
-        line('2. Masa del sólido = (papel + sólido) − papel.'); line('3. Masa del sólido → mol de BaCO₃ (197.34 g/mol)'); line('    → mol de CO₃²⁻ (1 : 1) → g de CO₃²⁻.', { gap: 18 }); line('4. Porcentaje de CO₃²⁻ = g de CO₃²⁻ ÷ g de desconocida × 100.'); line('5. Pide la identidad. Porcentaje teórico, porcentaje de error.'); return; }
+        line('2. Masa del sólido = (papel + sólido) − papel.'); line('3. Masa del sólido → mol de BaCO₃ (197.34 g/mol)'); line('    → mol de CO₃²⁻ (1 : 1) → g de CO₃²⁻.', { gap: 18 }); line('4. Porcentaje de CO₃²⁻ = g de CO₃²⁻ ÷ g de muestra desconocida × 100.'); line('5. Pide la identidad. Porcentaje teórico, porcentaje de error.'); return; }
       var v1 = st.m / M_CO3 / 0.50 * 1000; line('Paso 1, reactivo en exceso: ' + f2(st.m) + ' g ÷ 60.01 g/mol = ' + sg(st.m / M_CO3, 3) + ' mol'); line('÷ 0.50 M = ' + v1.toFixed(1) + ' mL.   Agrega ' + v1.toFixed(1) + ' + 5 = ' + (v1 + 5).toFixed(1) + ' mL.', { gap: 19, bold: true, color: C.blue });
       if (st.stage < 3) { line('Termina la corrida para ver el resto.', { color: grey, gap: 30 }); return; }
       var ppt = st.final - st.paper, mC = ppt / M_PPT * M_CO3, pct = mC / st.m * 100, th = M_CO3 / st.unk.M * 100;

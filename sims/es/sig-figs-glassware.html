@@ -1234,7 +1234,7 @@ SimKit.altLang = {"href": "../sig-figs-glassware.html", "label": "English", "lan
       else if (!I.inv && I.men && Math.abs(num - (st.val + I.men * 1.2)) <= tol) fb.push('Lee la parte de ABAJO de la superficie curva, a la altura de los ojos, no donde sube por el vidrio.');
       else if (Math.abs(num - st.val) <= I.minor * 10 && Math.abs(num - st.val) > tol && I.minor) fb.push('Todavía no. Revisa cuánto vale cada marca pequeña: las marcas con número están a ' + I.major + ' ' + I.unit + ' de distancia, con 10 espacios entre ellas.');
       else fb.push('Todavía no. Vuelve a mirar los números de la escala.');
-      if (ok) fb = ['Correcto: ' + e + ' ' + I.unit + '.', I.kind === 'balance' ? 'Una pantalla digital hace la estimación por ti. Registra todo.' : 'El último dígito es tu estimación. Las lecturas dentro de 0.0' + (I.dec === 2 ? '2' : '') + (I.dec === 1 ? '' : '') + ' son válidas: cualquiera estaría de acuerdo con los demás dígitos.', 'Esa lectura tiene ' + sfInfo(e).n + ' cifras significativas.'];
+      if (ok) fb = ['Correcto: ' + e + ' ' + I.unit + '.', I.kind === 'balance' ? 'Una pantalla digital hace la estimación por ti. Registra todo.' : 'El último dígito es tu estimación. Las lecturas con una diferencia de hasta 0.0' + (I.dec === 2 ? '2' : '') + (I.dec === 1 ? '' : '') + ' son válidas: cualquiera estaría de acuerdo con los demás dígitos.', 'Esa lectura tiene ' + sfInfo(e).n + ' cifras significativas.'];
       if (ok && I.kind !== 'balance') fb[1] = 'El último dígito es tu estimación, así que una lectura ' + (2 * step).toFixed(I.dec) + ' ' + I.unit + ' hacia arriba o hacia abajo está bien. Los demás dígitos son seguros.';
       if (!ok && st.tries >= 3) fb.push('Respuesta: ' + st.val.toFixed(I.dec) + ' ' + I.unit + '.'); log = { q: I.name, a: e + ' ' + I.unit }; }
     else if (mode === 'count') { var inf = sfInfo(st.num); ok = num === inf.n && e.indexOf('.') < 0; var why = []; if (inf.lead) why.push('Los ceros al frente solo ubican el punto decimal: no son significativos.'); if (inf.mid) why.push('Los ceros entre otros dígitos son significativos.'); if (inf.trailYes) why.push('Los ceros al final CON punto decimal son significativos: se midieron.'); if (inf.trailNo) why.push('Los ceros al final SIN punto decimal solo ocupan lugar: no son significativos.'); if (st.num.indexOf('×') >= 0) why.push('La parte “× 10” nunca cuenta.');
@@ -1267,8 +1267,8 @@ SimKit.altLang = {"href": "../sig-figs-glassware.html", "label": "English", "lan
         'Una bureta está numerada de arriba hacia abajo, porque mide cuánto se ha vertido.',
         'Una balanza digital hace la estimación por ti. Registra todos los dígitos que muestra, incluidos los ceros al final.',
         'Para contar: todos los dígitos distintos de cero cuentan. Los ceros entre ellos cuentan. Los ceros al frente nunca cuentan. Los ceros al final cuentan solo cuando se escribe un punto decimal.',
-        'Para calcular: en × y ÷, conserva las menos cifras significativas. En + y −, conserva los menos decimales.',
-        'Se aceptan lecturas a dos unidades del dígito estimado, porque ese dígito es un juicio.'
+        'Para calcular: en × y ÷, conserva el menor número de cifras significativas. En + y −, conserva el menor número de decimales.',
+        'Se aceptan lecturas que difieren hasta en dos unidades en el dígito estimado, porque ese dígito es un juicio.'
       ],
       limits: [
         'El redondeo usa la regla común de “5 o más redondea hacia arriba”.',

@@ -1256,11 +1256,11 @@ SimKit.altLang = {"href": "../iron-tablet-titration-lab.html", "label": "English
         'El permanganato es su propio indicador. Es morado intenso, y el Mn²⁺ en que se convierte es casi incoloro. Mientras quede hierro(II), cada gota se consume y el rosa desaparece. La primera gota que ya no tiene con qué reaccionar se queda rosa.',
         'La tableta entera se disuelve y se afora a 100.0 mL. Cada ensayo usa una alícuota medida de unos 5 mL, así que el volumen de la bureta describe solo el hierro de esa alícuota. Escala a 100.0 mL una sola vez, al final.',
         'Moles de MnO₄⁻ = molaridad × litros usados. Moles de Fe²⁺ en la alícuota = 5 × moles de MnO₄⁻. Moles de Fe en la tableta = eso × (100.0 mL ÷ volumen de la alícuota). Masa = moles × 55.845 g/mol.',
-        'Cada vez que se reinicia la página se crea una tableta nueva: la etiqueta dice 65 mg de hierro, y el contenido real está a unos pocos por ciento de eso, como en las tabletas reales. El volumen de la alícuota cambia un poco en cada ensayo y se muestra a 0.01 mL.',
+        'Cada vez que se reinicia la página se crea una tableta nueva: la etiqueta dice 65 mg de hierro, y el contenido real difiere de ese valor en un pequeño porcentaje, como en las tabletas reales. El volumen de la alícuota cambia un poco en cada ensayo y se muestra a 0.01 mL.',
         'Una gota es de unos 0.05 mL. La lectura de la bureta aumenta hacia abajo y se lee a 0.01 mL en la parte de arriba del líquido oscuro.'
       ],
       limits: [
-        'Esto es una simulación. El permanganato y el ácido son peligrosos, y las tabletas de hierro son peligrosas para los niños pequeños. Haz la práctica real solo en un laboratorio escolar, con un profesor y goggles.',
+        'Esto es una simulación. El permanganato y el ácido son peligrosos, y las tabletas de hierro son peligrosas para los niños pequeños. Haz la práctica real solo en un laboratorio escolar, con un profesor y lentes de seguridad (goggles).',
         'Se supone que los demás ingredientes de la tableta no reaccionan con el permanganato. En una tableta real algunos aglutinantes y colorantes reaccionan un poco, lo que da un resultado real un poco alto.',
         'Agregar permanganato demasiado rápido en la práctica real puede formar MnO₂ café. Eso no se modela.',
         'El tiempo que tarda en desaparecer el color es solo ilustrativo. El volumen del punto final es exacto para el hierro presente.',
@@ -1312,7 +1312,7 @@ SimKit.altLang = {"href": "../iron-tablet-titration-lab.html", "label": "English
       D.text(ctx, 'Ensayo ' + st.trial + ': ' + f2(t.aliq) + ' mL de alícuota + ácido + agua', fx + 62, fy + 102, { size: 12, color: grey });
       // labels on the bottles
       D.text(ctx, 'Etiqueta del vaso de la tableta: ' + st.tablet.toFixed(4) + ' g', 118, 292, { size: 12.5, bold: true, align: 'left' }); D.text(ctx, 'aforado a 100.0 mL', 118, 308, { size: 12, color: grey });
-      D.text(ctx, 'Etiqueta del KMnO₄ concentrado: ' + st.M.toFixed(5) + ' M', 118, 328, { size: 12.5, bold: true }); D.text(ctx, 'El frasco dice ' + LABEL_MG + ' mg de hierro por tableta', 118, 348, { size: 12.5, bold: true });
+      D.text(ctx, 'Etiqueta de la solución de KMnO₄: ' + st.M.toFixed(5) + ' M', 118, 328, { size: 12.5, bold: true }); D.text(ctx, 'El frasco dice ' + LABEL_MG + ' mg de hierro por tableta', 118, 348, { size: 12.5, bold: true });
       if (sim.get('reveal')) D.text(ctx, 'Esta tableta realmente contiene ' + st.mgFe.toFixed(1) + ' mg de hierro.', 135, 494, { size: 12.5, color: C.blue });
       // right panel
       var show = sim.get('steps'); D.text(ctx, show ? 'Análisis resuelto' : 'Tu tarea', x, 34, { size: 16, bold: true }); y = 42;

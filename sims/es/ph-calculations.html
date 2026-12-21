@@ -1270,7 +1270,7 @@ SimKit.altLang = {"href": "../ph-calculations.html", "label": "English", "lang":
         var acid = mode === 'wa', a = ACIDS[+sim.get('acid')], b = BASES[+sim.get('base')], K = acid ? a.Ka : (b.Kb || 1.0e-14 / b.Ka), kn = acid ? 'Ka' : 'Kb', ion = acid ? 'H₃O⁺' : 'OH⁻';
         line('Encuentra el pH de ' + c + ' M ' + (acid ? a.f : b.f) + '.   ' + (acid ? 'Ka = ' + sci(a.Ka) : (b.Kb ? 'Kb = ' + sci(b.Kb) : 'Ka de ' + b.a + ' = ' + sci(b.Ka))), { bold: true, size: 16, gap: 22 });
         line(acid ? a.f + ' + H₂O ⇌ H₃O⁺ + ' + a.b : b.f + ' + H₂O ⇌ ' + b.a + ' + OH⁻', { size: 15 });
-        if (!show) { line('1. ' + (!acid && !b.Kb ? 'Esto es una base. Obtén Kb con Kw ÷ Ka.' : 'Escribe la expresión de ' + kn + '.'), { gap: 34 }); line('2. Llena una tabla ICE con x.'); line('3. Despeja x. Prueba el atajo y luego revisa la regla del 5%.'); line(acid ? '4. pH = −log x.' : '4. x es la [OH⁻]. Encuentra el pOH y luego pH = 14.00 − pOH.'); line('5. Porcentaje ionizado = x ÷ concentración inicial × 100.'); return; }
+        if (!show) { line('1. ' + (!acid && !b.Kb ? 'Esto es una base. Obtén Kb con Kw ÷ Ka.' : 'Escribe la expresión de ' + kn + '.'), { gap: 34 }); line('2. Llena una tabla ICE con x.'); line('3. Despeja x. Prueba el atajo y luego revisa la regla del 5%.'); line(acid ? '4. pH = −log x.' : '4. x es la [OH⁻]. Encuentra el pOH y luego pH = 14.00 − pOH.'); line('5. Porcentaje de ionización = x ÷ concentración inicial × 100.'); return; }
         if (!acid && !b.Kb) line('Kb = Kw ÷ Ka = 1.0 × 10^−14 ÷ ' + sci(b.Ka) + ' = ' + sci(K), { color: C.blue, bold: true });
         ice(acid ? [a.f, 'H₃O⁺', a.b] : [b.f, b.a, 'OH⁻'], 'ICE (M)');
         var xa = Math.sqrt(K * c), xe = quad(K, c), pct = xa / c * 100, okA = pct < 5, x = okA ? xa : xe;
@@ -1281,7 +1281,7 @@ SimKit.altLang = {"href": "../ph-calculations.html", "label": "English", "lang":
         var pX = -Math.log10(x);
         if (acid) line('[H₃O⁺] = ' + sci(x, 3) + ' M     pH = ' + pX.toFixed(2), { bold: true, size: 16, color: C.red });
         else { line('[OH⁻] = ' + sci(x, 3) + ' M     pOH = ' + pX.toFixed(2)); line('pH = 14.00 − ' + pX.toFixed(2) + ' = ' + (14 - pX).toFixed(2), { bold: true, size: 16, color: C.blue }); }
-        line('Porcentaje ionizado = ' + (x / c * 100 < 0.1 ? (x / c * 100).toFixed(3) : (x / c * 100).toFixed(1)) + '%' + (okA ? '     (respuesta exacta de la cuadrática: ' + ion + ' = ' + sci(xe, 3) + ' M)' : ''), { size: 13.5, color: '#51606f' });
+        line('Porcentaje de ionización = ' + (x / c * 100 < 0.1 ? (x / c * 100).toFixed(3) : (x / c * 100).toFixed(1)) + '%' + (okA ? '     (respuesta exacta de la cuadrática: ' + ion + ' = ' + sci(xe, 3) + ' M)' : ''), { size: 13.5, color: '#51606f' });
         if (x < 1e-6) line('Cuidado: x está cerca del 1.0 × 10^−7 M que produce el agua por sí sola, así que el pH real está un poco más lejos de 7.', { size: 13, color: C.red });
         return;
       }

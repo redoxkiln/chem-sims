@@ -1226,7 +1226,7 @@ SimKit.altLang = {"href": "../intermolecular-forces.html", "label": "English", "
     nh3: { f: 'NH₃', n: 'amoniaco', M: 17.03, e: 10, mu: 1.47, hb: true, mp: -77.7, bp: -33.3 },
     ch3oh: { f: 'CH₃OH', n: 'metanol', M: 32.04, e: 18, mu: 1.70, hb: true, mp: -97.6, bp: 64.7, vp: 16.9 },
     etoh: { f: 'CH₃CH₂OH', n: 'etanol', M: 46.07, e: 26, mu: 1.69, hb: true, mp: -114.1, bp: 78.4, vp: 7.87 },
-    dme: { f: 'CH₃OCH₃', n: 'éter dimetílico (isómero del etanol)', M: 46.07, e: 26, mu: 1.30, mp: -141.5, bp: -24.8 },
+    dme: { f: 'CH₃OCH₃', n: 'dimetil éter (isómero del etanol)', M: 46.07, e: 26, mu: 1.30, mp: -141.5, bp: -24.8 },
     acetone: { f: 'CH₃COCH₃', n: 'acetona', M: 58.08, e: 32, mu: 2.88, mp: -94.7, bp: 56.1, vp: 30.8 },
     proh: { f: 'CH₃CH₂CH₂OH', n: '1-propanol', M: 60.10, e: 34, mu: 1.68, hb: true, mp: -126.1, bp: 97.2, vp: 2.8 },
     ch3cl: { f: 'CH₃Cl', n: 'clorometano', M: 50.49, e: 26, mu: 1.87, mp: -97.4, bp: -24.1 },
@@ -1347,7 +1347,7 @@ SimKit.altLang = {"href": "../intermolecular-forces.html", "label": "English", "
       });
       // verdict line
       var a = S[sim.get('a')], b = S[sim.get('b')];
-      D.text(ctx, hide ? 'Predice: ¿cuál tiene las atracciones más fuertes y el punto de ebullición más alto?' : (a.bp === b.bp ? 'Mismo punto de ebullición.' : (a.bp > b.bp ? 'A' : 'B') + ' tiene la mayor atracción total entre moléculas: hierve ' + Math.abs(a.bp - b.bp).toFixed(1) + ' grados más alto.'), 400, 472, { size: 15, bold: true, align: 'center' });
+      D.text(ctx, hide ? 'Predice: ¿cuál tiene las atracciones más fuertes y el punto de ebullición más alto?' : (a.bp === b.bp ? 'Mismo punto de ebullición.' : (a.bp > b.bp ? 'A' : 'B') + ' tiene la mayor atracción total entre moléculas: su punto de ebullición es ' + Math.abs(a.bp - b.bp).toFixed(1) + ' grados más arriba.'), 400, 472, { size: 15, bold: true, align: 'center' });
       D.text(ctx, 'Al hervir se separan moléculas enteras unas de otras. No se rompen los enlaces dentro de ellas.', 400, 492, { size: 12.5, align: 'center', color: '#51606f' });
     }
   });

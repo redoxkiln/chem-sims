@@ -1301,7 +1301,7 @@ SimKit.altLang = {"href": "../moles-conversions.html", "label": "English", "lang
         y += 30 + s.comp.length * 30 + 4; ctx.strokeStyle = '#51606f'; ctx.beginPath(); ctx.moveTo(40, y - 18); ctx.lineTo(760, y - 18); ctx.stroke(); D.text(ctx, 'Masa molar', 40, y + 2, { size: 14, bold: true }); D.text(ctx, s.M.toFixed(2) + ' g', 484, y + 2, { size: 15, bold: true }); D.text(ctx, '100.00 %', 632, y + 2, { size: 15, bold: true });
         var c0 = s.comp[0], m0 = AM[c0[0]] * c0[1]; y += 44; D.text(ctx, 'Ejemplo:  % ' + c0[0] + ' = (' + m0.toFixed(2) + ' g ÷ ' + s.M.toFixed(2) + ' g) × 100 = ' + (100 * m0 / s.M).toFixed(2) + ' %', 40, y, { size: 14.5, color: C.blue, bold: true });
         D.text(ctx, 'Los porcentajes no siguen a los subíndices. Unos pocos átomos pesados pueden pesar más que muchos ligeros.', 40, y + 26, { size: 13, color: grey });
-        if (s.comp.length === 1) D.text(ctx, 'Esto es un elemento, así que es 100 % él mismo. Elige un compuesto.', 40, y + 48, { size: 13, color: grey });
+        if (s.comp.length === 1) D.text(ctx, 'Esto es un elemento, así que el 100 % de su masa es ese elemento. Elige un compuesto.', 40, y + 48, { size: 13, color: grey });
         return;
       }
       // empirical formula

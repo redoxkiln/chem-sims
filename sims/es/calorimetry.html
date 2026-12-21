@@ -1269,7 +1269,7 @@ SimKit.altLang = {"href": "../calorimetry.html", "label": "English", "lang": "en
       ],
       limits: [
         'Un vaso real pierde un poco de calor al aire y el propio vaso se calienta, así que los cambios reales de temperatura son un poco menores.',
-        'A las soluciones se les da el calor específico del agua y una densidad de 1.00 g/mL. Las soluciones reales difieren unos cuantos por ciento.',
+        'A las soluciones se les da el calor específico del agua y una densidad de 1.00 g/mL. Las soluciones reales difieren en un pequeño porcentaje.',
         'Las entalpías de disolución cambian un poco con la concentración. Se usa un solo valor por sólido.',
         'El tiempo que tarda la temperatura en estabilizarse es solo ilustrativo.'
       ],
@@ -1334,7 +1334,7 @@ SimKit.altLang = {"href": "../calorimetry.html", "label": "English", "lang": "en
       }
       if (!st.done) { line('Inicia la corrida y espera a que la temperatura se estabilice.', { color: '#51606f' }); line('Aquí aparecerán los pasos con tus números.', { color: '#51606f' }); return; }
       var dT = r.Tf - r.Ti, q = r.msol * CW * dT, wn = mode === 'metal' || mode === 'comb' ? 'agua' : (mode === 'mix' ? 'agua fría' : 'solución');
-      line((mode === 'mix' ? 'El ' : 'Entorno: ') + wn + '   (lo que tiene el termómetro adentro)', { bold: true, size: 13.5 });
+      line((mode === 'mix' ? 'El ' : 'Entorno: ') + wn + '   (donde está metido el termómetro)', { bold: true, size: 13.5 });
       line('ΔT = ' + f1(r.Tf) + ' − ' + f1(r.Ti) + ' = ' + (dT >= 0 ? '+' : '−') + f1(Math.abs(dT)) + ' °C');
       line('q = m c ΔT = (' + f1(r.msol) + ' g)(4.184 J/g·°C)(' + (dT < 0 ? '−' : '') + f1(Math.abs(dT)) + ' °C)');
       line('q(' + wn + ') = ' + (q < 0 ? '−' : '+') + sg(Math.abs(q), 3) + ' J', { bold: true, color: C.blue });

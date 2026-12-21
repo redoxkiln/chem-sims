@@ -1200,10 +1200,10 @@ SimKit.altLang = {"href": "../buffers.html", "label": "English", "lang": "en"};
   var PAIRS = {
     acetic: { label: 'Ácido acético y acetato', acid: 'CH₃COOH', base: 'CH₃COO⁻', Ka: [1.8e-5], z0: 0, at: 0 },
     hf: { label: 'Ácido fluorhídrico y fluoruro', acid: 'HF', base: 'F⁻', Ka: [7.2e-4], z0: 0, at: 0 },
-    phosphate: { label: 'Dihidrógeno fosfato e hidrógeno fosfato', acid: 'H₂PO₄⁻', base: 'HPO₄²⁻', Ka: [7.5e-3, 6.2e-8, 4.8e-13], z0: 0, at: 1 },
+    phosphate: { label: 'Dihidrogenofosfato e hidrogenofosfato', acid: 'H₂PO₄⁻', base: 'HPO₄²⁻', Ka: [7.5e-3, 6.2e-8, 4.8e-13], z0: 0, at: 1 },
     hocl: { label: 'Ácido hipocloroso e hipoclorito', acid: 'HOCl', base: 'OCl⁻', Ka: [3.5e-8], z0: 0, at: 0 },
     ammonium: { label: 'Amonio y amoniaco', acid: 'NH₄⁺', base: 'NH₃', Ka: [1.0e-14 / 1.8e-5], z0: 1, at: 0 },
-    carbonate: { label: 'Hidrógeno carbonato y carbonato', acid: 'HCO₃⁻', base: 'CO₃²⁻', Ka: [4.3e-7, 5.6e-11], z0: 0, at: 1 }
+    carbonate: { label: 'Hidrogenocarbonato (bicarbonato) y carbonato', acid: 'HCO₃⁻', base: 'CO₃²⁻', Ka: [4.3e-7, 5.6e-11], z0: 0, at: 1 }
   };
   function pair(sim) { return PAIRS[sim.get('pair')]; }
   function pKa(p) { return -Math.log10(p.Ka[p.at]); }
@@ -1270,7 +1270,7 @@ SimKit.altLang = {"href": "../buffers.html", "label": "English", "lang": "en"};
         'El ácido y la base fuertes se agregan como volúmenes muy pequeños de solución concentrada, así que se ignora el cambio de volumen.',
         'Se usan concentraciones en lugar de actividades. Los amortiguadores reales a estas concentraciones marcan un poco distinto en un potenciómetro.',
         'La temperatura está fija en 25 °C.',
-        'Los amortiguadores de carbonato al aire libre pierden o ganan dióxido de carbono poco a poco. Eso no se modela.'
+        'Los amortiguadores de carbonato expuestos al aire pierden o ganan dióxido de carbono poco a poco. Eso no se modela.'
       ],
       tryThis: [
         'Agrega 5 mmol de ácido fuerte. ¿Cuánto cambia el pH del amortiguador? ¿Cuánto cambia el del agua?',
@@ -1314,7 +1314,7 @@ SimKit.altLang = {"href": "../buffers.html", "label": "English", "lang": "en"};
       var eq = v === 0 ? 'Desliza el control para agregar ácido fuerte o base fuerte.' : (v < 0 ? 'En el amortiguador: H₃O⁺ + ' + p.base + ' → ' + p.acid + ' + H₂O' : 'En el amortiguador: OH⁻ + ' + p.acid + ' → ' + p.base + ' + H₂O');
       D.text(ctx, eq, 36, 396, { size: 14 });
       var nHA0 = sim.get('ha') * V * 1000, nA0 = sim.get('a') * V * 1000, used = v < 0 ? -v > nA0 : v > nHA0;
-      if (v !== 0) D.text(ctx, used ? 'El amortiguador se agotó: se agregó más de lo que podía neutralizar.' : ' ' + (v < 0 ? 'El ácido fuerte' : 'La base fuerte') + ' se convierte en su par débil, así que el pH casi no cambia.', 36, 418, { size: 14, color: used ? C.red : '#51606f' });
+      if (v !== 0) D.text(ctx, used ? 'El amortiguador se agotó: se agregó más de lo que podía neutralizar.' : ' ' + (v < 0 ? 'El ácido fuerte' : 'La base fuerte') + ' reacciona y en su lugar queda una especie débil, así que el pH casi no cambia.', 36, 418, { size: 14, color: used ? C.red : '#51606f' });
       D.text(ctx, 'Este amortiguador puede absorber hasta ' + SimKit.fmt(nA0, 3) + ' mmol de ácido fuerte o ' + SimKit.fmt(nHA0, 3) + ' mmol de base fuerte.', 36, 452, { size: 13, color: '#51606f' });
       D.text(ctx, 'Colores: indicador universal.', 36, 472, { size: 13, color: '#51606f' });
 

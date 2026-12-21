@@ -1223,7 +1223,7 @@ SimKit.altLang = {"href": "../electrolysis.html", "label": "English", "lang": "e
         'Carga = corriente × tiempo (1 A = 1 C/s). Moles de electrones = carga ÷ 96,485 C/mol (la constante de Faraday).',
         'Moles de metal = moles de electrones ÷ la carga del ion. Masa = moles × masa molar.',
         'En la galvanoplastia, el ánodo es del mismo metal. Se disuelve tan rápido como el cátodo gana metal, así que la solución no cambia.',
-        'Agua: 2 H₂O → 2 H₂ + O₂. El hidrógeno se forma en el cátodo (2 electrones cada uno) y el oxígeno en el ánodo (4 electrones cada uno), así que el volumen de H₂ es el doble que el de O₂. Los volúmenes de gas son a 25 °C y 1 atm (24.47 L/mol).'
+        'Agua: 2 H₂O → 2 H₂ + O₂. El hidrógeno se forma en el cátodo (2 electrones por molécula) y el oxígeno en el ánodo (4 electrones por molécula), así que el volumen de H₂ es el doble que el de O₂. Los volúmenes de gas son a 25 °C y 1 atm (24.47 L/mol).'
       ],
       limits: [
         'Se supone que cada electrón hace la reacción deseada. En la galvanoplastia real se pierde algo de corriente en reacciones secundarias, como formar hidrógeno.',
@@ -1270,7 +1270,7 @@ SimKit.altLang = {"href": "../electrolysis.html", "label": "English", "lang": "e
       if (!show) { line('Corriente: ' + I.toFixed(1) + ' A      Tiempo: ' + Math.round(t) + ' s'); line('1. Carga = corriente × tiempo (en segundos).'); line('2. Moles de electrones = carga ÷ 96,485.'); line(io.water ? '3. Moles de H₂ = moles de electrones ÷ 2.' : '3. Moles de metal = moles de electrones ÷ ' + io.z + '.'); line(io.water ? '4. Volumen = moles × 24.47 L/mol.' : '4. Masa = moles × ' + io.M.toFixed(2) + ' g/mol.'); return; }
       line('carga = corriente × tiempo'); line('   = ' + I.toFixed(1) + ' A × ' + Math.round(t) + ' s = ' + sg(q) + ' C', { bold: true });
       line('moles de e⁻ = carga ÷ 96,485 C/mol', { gap: 25 }); line('   = ' + sg(ne) + ' mol e⁻', { bold: true });
-      if (io.water) { line('H₂: 2 e⁻ cada uno   →   ' + sg(ne / 2) + ' mol = ' + sg(ne / 2 * 24470) + ' mL', { bold: true, color: C.blue }); line('O₂: 4 e⁻ cada uno   →   ' + sg(ne / 4) + ' mol = ' + sg(ne / 4 * 24470) + ' mL', { bold: true, color: C.red }); line('El doble de H₂ que de O₂, como en H₂O.', { size: 13, color: '#51606f' }); }
+      if (io.water) { line('H₂: 2 e⁻ por molécula   →   ' + sg(ne / 2) + ' mol = ' + sg(ne / 2 * 24470) + ' mL', { bold: true, color: C.blue }); line('O₂: 4 e⁻ por molécula   →   ' + sg(ne / 4) + ' mol = ' + sg(ne / 4 * 24470) + ' mL', { bold: true, color: C.red }); line('El doble de H₂ que de O₂, como en H₂O.', { size: 13, color: '#51606f' }); }
       else { line(ionS + ' + ' + io.z + ' e⁻ → ' + k + ':   ' + io.z + ' mol e⁻ por mol de ' + k); line('moles de ' + k + ' = ' + sg(ne) + ' ÷ ' + io.z + ' = ' + sg(ne / io.z) + ' mol', { bold: true });
         line('masa = ' + sg(ne / io.z) + ' mol × ' + io.M.toFixed(2) + ' g/mol'); line('   = ' + sg(m) + ' g de ' + io.n, { bold: true, size: 16, color: C.blue }); }
       y += 10; line('amperes × segundos → coulombs → mol e⁻ → mol de producto → gramos', { size: 12.5, color: '#51606f' });

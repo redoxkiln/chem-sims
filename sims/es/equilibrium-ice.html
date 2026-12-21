@@ -1245,22 +1245,22 @@ SimKit.altLang = {"href": "../equilibrium-ice.html", "label": "English", "lang":
       { more: true, type: 'button', label: 'Duplicar el volumen', onClick: function (sim) { stress(sim, function (c) { for (var i = 0; i < c.length; i++) c[i] /= 2; }, 'volumen duplicado'); } },
       { more: true, id: 'dT', type: 'slider', label: 'Cambio de temperatura', min: -100, max: 100, step: 25, value: 0, format: function (v) { return (v > 0 ? '+' : '') + v + ' °C'; }, hint: 'Cambiar la temperatura cambia la propia K.' }
     ],
-    readouts: [{ id: 'Q', label: 'Q en este momento', unit: '', sig: 3 }, { id: 'K', label: 'K a esta temperatura', unit: '', sig: 3 }, { id: 'rf', label: 'Velocidad directa', unit: 'M/s', sig: 3 }, { id: 'rr', label: 'Velocidad inversa', unit: 'M/s', sig: 3 }],
+    readouts: [{ id: 'Q', label: 'Q en este momento', unit: '', sig: 3 }, { id: 'K', label: 'K a esta temperatura', unit: '', sig: 3 }, { id: 'rf', label: 'Rapidez directa', unit: 'M/s', sig: 3 }, { id: 'rr', label: 'Rapidez inversa', unit: 'M/s', sig: 3 }],
     graphs: [
       { id: 'conc', title: 'Concentraciones contra tiempo', xLabel: 'Tiempo (s)', yLabel: 'Concentración (M)', yMin: 0, yMaxAtLeast: 1, xMaxAtLeast: 30, height: 210, series: [{ id: 's0', label: 'A', color: COL[0] }, { id: 's1', label: 'B', color: COL[1] }, { id: 's2', label: 'C', color: COL[2] }, { id: 's3', label: 'D', color: COL[3] }] },
-      { id: 'rate', title: 'Velocidades directa e inversa', xLabel: 'Tiempo (s)', yLabel: 'Velocidad (M/s)', yMin: 0, xMaxAtLeast: 30, height: 210, series: [{ id: 'f', label: 'Directa', color: C.blue }, { id: 'r', label: 'Inversa', color: C.red }] }
+      { id: 'rate', title: 'Rapidez directa e inversa', xLabel: 'Tiempo (s)', yLabel: 'Rapidez (M/s)', yMin: 0, xMaxAtLeast: 30, height: 210, series: [{ id: 'f', label: 'Directa', color: C.blue }, { id: 'r', label: 'Inversa', color: C.red }] }
     ],
     about: {
       model: [
         'Q tiene la misma forma que K pero usa las concentraciones del momento. Q < K: faltan productos, la reacción avanza hacia la derecha. Q > K: avanza en sentido inverso. Q = K: equilibrio.',
         'Tabla ICE: Inicial, Cambio, Equilibrio. La fila de Cambio sigue los coeficientes de la ecuación balanceada. x se toma como positiva en el sentido en que la reacción realmente se desplaza.',
         'La simulación encuentra x exactamente resolviendo numéricamente la expresión de K, así que no se usa la aproximación de x pequeña.',
-        'Las concentraciones cambian con el tiempo según leyes de velocidad directa e inversa sencillas, cuya razón da la K correcta. El equilibrio se alcanza cuando las velocidades directa e inversa son iguales, no cuando se detienen.',
+        'Las concentraciones cambian con el tiempo según leyes de rapidez directa e inversa sencillas, cuya razón da la K correcta. El equilibrio se alcanza cuando la rapidez directa y la inversa son iguales, no cuando las reacciones se detienen.',
         'Agregar o quitar una sustancia, o cambiar el volumen, cambia Q. K se mantiene igual. Cambiar la temperatura cambia K: K aumenta con la temperatura en una reacción endotérmica y disminuye en una exotérmica.',
         'Después de cada perturbación, la tabla ICE vuelve a empezar desde las concentraciones justo después de la perturbación.'
       ],
       limits: [
-        'Las leyes de velocidad se eligieron por sencillez. Las leyes de velocidad reales se tienen que medir, y las reacciones reales difieren mucho en rapidez. El eje del tiempo es solo ilustrativo.',
+        'Las leyes de rapidez se eligieron por sencillez. Las leyes de rapidez reales se tienen que medir, y las reacciones reales difieren mucho en rapidez. El eje del tiempo es solo ilustrativo.',
         'Los valores de K son para la temperatura indicada. El control de temperatura ajusta K tratando la entalpía de reacción como constante.',
         'Los gases se tratan como ideales y K es la constante en términos de concentración, Kc.'
       ],
@@ -1308,7 +1308,7 @@ SimKit.altLang = {"href": "../equilibrium-ice.html", "label": "English", "lang":
       var tx = 30, tw = 740, lw = 150, cwid = (tw - lw) / n, ty = 80, rh = 30;
       ctx.fillStyle = '#eef1f5'; ctx.fillRect(tx, ty, tw, rh); ctx.strokeStyle = '#c5ccd3'; ctx.lineWidth = 1;
       var nrows = show ? 5 : 4; for (i = 0; i <= nrows; i++) { ctx.beginPath(); ctx.moveTo(tx, ty + i * rh); ctx.lineTo(tx + tw, ty + i * rh); ctx.stroke(); }
-      D.text(ctx, st.why === 'Inicio' ? 'Desde el inicio' : 'Después de: ' + st.why, tx + 8, ty + 20, { size: 12.5, color: '#51606f' });
+      D.text(ctx, st.why === 'Inicio' ? 'Desde el inicio' : 'Después del cambio: ' + st.why, tx + 8, ty + 20, { size: 12.5, color: '#51606f' });
       ['I  inicial (M)', 'C  cambio', 'E  equilibrio', 'E  resuelto (M)'].forEach(function (s, k) { if (k === 3 && !show) return; D.text(ctx, s, tx + 8, ty + rh * (k + 1) + 20, { size: 14, bold: true }); });
       for (i = 0; i < n; i++) { var cx = tx + lw + cwid * (i + 0.5), s = r.nu[i] * dir, a = Math.abs(r.nu[i]), xs = (a === 1 ? '' : a) + 'x';
         D.text(ctx, r.sp[i], cx, ty + 21, { size: 15, bold: true, align: 'center', color: COL[i] });

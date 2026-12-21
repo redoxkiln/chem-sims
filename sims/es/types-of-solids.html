@@ -1204,8 +1204,8 @@ SimKit.altLang = {"href": "../types-of-solids.html", "label": "English", "lang":
     { f: 'Fe', name: 'hierro', type: 'metallic', mp: 1538, water: 'no se disuelve', wc: false },
     { f: 'Al', name: 'aluminio', type: 'metallic', mp: 660, water: 'no se disuelve', wc: false },
     { f: 'C₁₂H₂₂O₁₁', name: 'azúcar de mesa', type: 'molecular', mp: 186, water: 'se disuelve', wc: false, wnote: 'Las moléculas neutras enteras se reparten en el agua. No hay iones, así que no hay corriente.' },
-    { f: 'I₂', name: 'yodo', type: 'molecular', mp: 114, water: 'apenas se disuelve', wc: false, wnote: 'Las moléculas no polares no son bien atraídas por el agua polar.' },
-    { f: 'C₂₅H₅₂', name: 'cera de vela', type: 'molecular', mp: 54, water: 'no se disuelve', wc: false, wnote: 'Las moléculas no polares no son bien atraídas por el agua polar.' },
+    { f: 'I₂', name: 'yodo', type: 'molecular', mp: 114, water: 'apenas se disuelve', wc: false, wnote: 'El agua, que es polar, atrae muy poco a las moléculas no polares.' },
+    { f: 'C₂₅H₅₂', name: 'cera de vela', type: 'molecular', mp: 54, water: 'no se disuelve', wc: false, wnote: 'El agua, que es polar, atrae muy poco a las moléculas no polares.' },
     { f: 'H₂O', name: 'hielo', type: 'molecular', mp: 0, water: 'se funde en ella', wc: false },
     { f: 'C', name: 'diamante', type: 'network', mp: 9999, water: 'no se disuelve', wc: false },
     { f: 'SiO₂', name: 'cuarzo', type: 'network', mp: 1710, water: 'no se disuelve', wc: false },
@@ -1227,8 +1227,8 @@ SimKit.altLang = {"href": "../types-of-solids.html", "label": "English", "lang":
       : 'Para fundirlo, se tienen que romper los propios enlaces covalentes en todo el cristal. Eso requiere una cantidad enorme de energía.';
     if (test === 'hammer') return t === 'ionic' ? 'El golpe desliza una capa. Ahora cargas iguales quedan juntas, se repelen y el cristal se parte: es quebradizo.'
       : t === 'metallic' ? 'Las capas se deslizan, pero el mar de electrones sigue sujetando cada ion. La forma cambia sin romperse: es maleable.'
-      : s.layered ? 'Enlaces fuertes dentro de cada lámina, fuerzas débiles entre láminas. Las láminas se desprenden: suave y escamoso (por eso escriben los lápices).'
-      : t === 'molecular' ? 'Solo ceden las fuerzas débiles entre las moléculas. Es suave y se desmorona o se embarra.' : 'Los enlaces apuntan en direcciones fijas. Es durísimo, pero cuando por fin ceden los enlaces, se truenan: se hace añicos y no se puede doblar.';
+      : s.layered ? 'Enlaces fuertes dentro de cada lámina, fuerzas débiles entre láminas. Las láminas se desprenden: blando y escamoso (por eso escriben los lápices).'
+      : t === 'molecular' ? 'Solo ceden las fuerzas débiles entre las moléculas. Es blando y se desmorona o se embarra.' : 'Los enlaces apuntan en direcciones fijas. Es durísimo, pero cuando por fin ceden los enlaces, se rompen de golpe: se hace añicos y no se puede doblar.';
     return '';
   }
 
@@ -1252,13 +1252,13 @@ SimKit.altLang = {"href": "../types-of-solids.html", "label": "English", "lang":
     table: { title: 'Resultados de las pruebas', columns: [{ id: 's', label: 'Sólido' }, { id: 't', label: 'Prueba' }, { id: 'r', label: 'Resultado' }], emptyText: 'Haz una prueba y luego presiona Registrar dato.',
       record: function (sim) { var s = cur(sim), test = sim.get('test'), T = Number(sim.get('T')), m = molten(sim), name = sim.get('mode') === 'mystery' && sim.state.result !== 'right' ? 'Desconocido ' + sim.state.letter : s.name, r;
         if (test === 'heat') r = T + ' °C: ' + (m ? 'líquido' : 'sólido'); else if (test === 'cond') r = (m ? 'líquido' : 'sólido') + ' a ' + T + ' °C: ' + (conducts(sim) ? 'conduce' : 'no conduce'); else if (test === 'water') r = s.water + (s.water === 'se disuelve' ? (s.wc ? ', la solución conduce' : ', la solución no conduce') : '');
-        else { if (!(sim.state.hit >= 1)) { sim.message('Golpéalo primero.'); return null; } r = s.type === 'metallic' ? 'se dobla y se aplana' : s.type === 'ionic' ? 'se parte limpio (quebradizo)' : s.layered ? 'se desprende en láminas' : s.type === 'molecular' ? 'se desmorona o se embarra (suave)' : 'durísimo, luego se hace añicos'; }
+        else { if (!(sim.state.hit >= 1)) { sim.message('Golpéalo primero.'); return null; } r = s.type === 'metallic' ? 'se dobla y se aplana' : s.type === 'ionic' ? 'se parte en caras planas (quebradizo)' : s.layered ? 'se desprende en láminas' : s.type === 'molecular' ? 'se desmorona o se unta (blando)' : 'durísimo, luego se hace añicos'; }
         return { s: name, t: { heat: 'Calor', cond: 'Conductividad', water: 'Agua', hammer: 'Martillo' }[test], r: r }; } },
     about: {
       model: [
         'Sólidos iónicos: iones positivos y negativos unidos por atracción en todas direcciones. Puntos de fusión altos, quebradizos, conducen solo fundidos o disueltos.',
         'Sólidos metálicos: iones metálicos positivos en un mar compartido de electrones móviles. Conducen como sólido y como líquido, y se pueden moldear a martillazos. Los puntos de fusión varían mucho.',
-        'Sólidos moleculares: moléculas neutras separadas, unidas entre sí por fuerzas intermoleculares débiles. Puntos de fusión bajos, suaves, no conducen.',
+        'Sólidos moleculares: moléculas neutras separadas, unidas entre sí por fuerzas intermoleculares débiles. Puntos de fusión bajos, blandos, no conducen.',
         'Sólidos de red covalente: átomos unidos por enlaces covalentes en todo el cristal. Puntos de fusión muy altos, muy duros, no conducen. El grafito es la excepción, por su estructura en láminas.',
         'Los puntos de fusión son valores reales. El diamante y el grafito no se funden a presión normal por debajo de 3600 °C.',
         'Los dibujos de partículas son bosquejos planos de estructuras tridimensionales. Las partículas vibran más conforme sube la temperatura.'
@@ -1321,7 +1321,7 @@ SimKit.altLang = {"href": "../types-of-solids.html", "label": "English", "lang":
       if (test === 'heat') { res = T + ' °C:  ' + (m ? 'LÍQUIDO' : 'SÓLIDO'); res2 = unknown ? 'Desliza la temperatura para encontrar dónde se funde.' : s.mp > 5000 ? 'No se funde por debajo de 3600 °C.' : 'Punto de fusión: ' + s.mp + ' °C'; var bw = 370, fx = x0 + bw * (T + 20) / 3620; ctx.fillStyle = '#e8edf2'; ctx.fillRect(x0, y0 + 60, bw, 12); ctx.fillStyle = m ? '#e0683a' : '#6fa8dc'; ctx.fillRect(x0, y0 + 60, fx - x0, 12); if (!unknown && s.mp < 3600) { var mx = x0 + bw * (s.mp + 20) / 3620; ctx.strokeStyle = '#16202b'; ctx.lineWidth = 2; ctx.beginPath(); ctx.moveTo(mx, y0 + 54); ctx.lineTo(mx, y0 + 78); ctx.stroke(); D.text(ctx, 'se funde', mx, y0 + 92, { size: 11, align: 'center', color: grey }); } }
       else if (test === 'cond') { var on = conducts(sim); bulb(on, x0 + 330, y0 + 30); res = (m ? 'Líquido' : 'Sólido') + ' a ' + T + ' °C:  ' + (on ? 'CONDUCE' : 'NO conduce'); res2 = 'Cambia la temperatura para probarlo fundido.'; }
       else if (test === 'water') { var dis = s.water === 'se disuelve'; bulb(dis && s.wc, x0 + 330, y0 + 30); res = s.water.charAt(0).toUpperCase() + s.water.slice(1); res2 = dis ? 'La solución ' + (s.wc ? 'CONDUCE.' : 'NO conduce.') : s.water === 'se funde en ella' ? 'El agua pura apenas conduce.' : 'Nada entra al agua que pueda llevar una corriente.'; }
-      else { res = m ? 'Es líquido. Enfríalo primero.' : hit >= 1 ? (t === 'metallic' ? 'Se DOBLA y se aplana. No se rompe.' : t === 'ionic' ? 'Se PARTE a lo largo de una cara plana.' : s.layered ? 'Se DESPRENDEN láminas. Suave.' : t === 'molecular' ? 'Se DESMORONA o se embarra. Suave.' : 'Durísimo. Luego se hace AÑICOS.') : 'Presiona Golpear.'; }
+      else { res = m ? 'Es líquido. Enfríalo primero.' : hit >= 1 ? (t === 'metallic' ? 'Se DOBLA y se aplana. No se rompe.' : t === 'ionic' ? 'Se PARTE a lo largo de una cara plana.' : s.layered ? 'Se DESPRENDEN láminas. Blando.' : t === 'molecular' ? 'Se DESMORONA o se unta. Blando.' : 'Durísimo. Luego se hace AÑICOS.') : 'Presiona Golpear.'; }
       D.text(ctx, res, x0, y0 + 32, { size: 15.5, bold: true, color: C.blue }); if (res2) D.text(ctx, res2, x0, y0 + (test === 'heat' ? 116 : 56), { size: 13, color: grey });
       // explanation
       var ey0 = 356; ctx.strokeStyle = '#d5dbe1'; ctx.lineWidth = 1; ctx.beginPath(); ctx.moveTo(30, ey0 - 16); ctx.lineTo(770, ey0 - 16); ctx.stroke();
@@ -1332,7 +1332,7 @@ SimKit.altLang = {"href": "../types-of-solids.html", "label": "English", "lang":
       var txt = test === 'water' ? (s.wnote || (t === 'ionic' ? 'Las moléculas de agua separan los iones y los rodean. Los iones liberados llevan la corriente.' : t === 'metallic' ? 'El agua no puede sacar los iones metálicos del mar de electrones.' : t === 'network' ? 'Disolverlo significaría romper enlaces covalentes. El agua no puede hacer eso.' : 'El hielo está hecho de moléculas de agua, así que simplemente se une al líquido.')) : why(s, test, m);
       // wrap text
       var words = txt.split(' '), line = '', ly = ey0 + 28; ctx.font = '13.5px sans-serif'; words.forEach(function (w) { if (ctx.measureText(line + w).width > 700) { D.text(ctx, line, 30, ly, { size: 13.5 }); line = ''; ly += 20; } line += w + ' '; }); D.text(ctx, line, 30, ly, { size: 13.5 });
-      var sum = { ionic: 'Iónico: punto de fusión alto, quebradizo, conduce solo cuando los iones se pueden mover.', metallic: 'Metálico: siempre conduce, se dobla sin romperse, el punto de fusión varía.', molecular: 'Molecular: punto de fusión bajo, suave, nunca conduce.', network: s.layered ? 'Grafito: un sólido de red en láminas. Punto de fusión altísimo, y aun así suave y conductor.' : 'Red covalente: punto de fusión altísimo, muy duro, no conduce.' }[t];
+      var sum = { ionic: 'Iónico: punto de fusión alto, quebradizo, conduce solo cuando los iones se pueden mover.', metallic: 'Metálico: siempre conduce, se dobla sin romperse, el punto de fusión varía.', molecular: 'Molecular: punto de fusión bajo, blando, nunca conduce.', network: s.layered ? 'Grafito: un sólido de red en láminas. Punto de fusión altísimo, y aun así blando y conductor.' : 'Red covalente: punto de fusión altísimo, muy duro, no conduce.' }[t];
       D.text(ctx, sum, 30, ly + 34, { size: 13, bold: true, color: grey });
     }
   });

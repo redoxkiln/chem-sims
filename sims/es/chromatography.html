@@ -1207,7 +1207,7 @@ SimKit.altLang = {"href": "../chromatography.html", "label": "English", "lang": 
     orange: { label: 'Tinta naranja', mix: 'YR' }, brown: { label: 'Tinta café', mix: 'YRT' }, mystery: { label: 'Tinta misteriosa (la misma hasta que se recarga la página)', mix: '' }
   };
   // s = how polar the moving solvent is (0 to 1). The paper or silica is the polar, stationary phase.
-  var SOLV = { salt: { label: 'Agua salada (la más polar)', s: 0.86 }, mix: { label: 'Agua y alcohol isopropílico, 50:50', s: 0.62 }, alc: { label: 'Alcohol isopropílico', s: 0.42 }, hex: { label: 'Disolvente tipo nafta para encendedor (no polar)', s: 0.08 } };
+  var SOLV = { salt: { label: 'Agua salada (la más polar)', s: 0.86 }, mix: { label: 'Agua y alcohol isopropílico, 50:50', s: 0.62 }, alc: { label: 'Alcohol isopropílico', s: 0.42 }, hex: { label: 'Líquido para encendedor (hidrocarburos, no polar)', s: 0.08 } };
   var PX = 40, PAPER_X = 60, PAPER_W = 330, BOTTOM = 470, BASE = 1.5, LEVEL = 1.0, TOP = 10.5, FRONT_MAX = 8.5, T_FULL = 600;
   function rf(dye, s) { return 1 / (1 + Math.exp(6 * (dye.p - s))); }
   function laneX(i) { return PAPER_X + 45 + i * 60; }
@@ -1256,7 +1256,7 @@ SimKit.altLang = {"href": "../chromatography.html", "label": "English", "lang": 
     about: {
       model: [
         'El papel (o la sílice de una placa de TLC) es la fase estacionaria. Es polar. El disolvente que sube poco a poco es la fase móvil.',
-        'Cada colorante es jalado de dos formas: se pega a la fase estacionaria y se disuelve en el disolvente que se mueve. Entre mejor se disuelve en el disolvente comparado con qué tan bien se pega, más lejos viaja.',
+        'Sobre cada colorante actúan dos atracciones: se pega a la fase estacionaria y se disuelve en el disolvente que se mueve. Entre mejor se disuelve en el disolvente comparado con qué tan bien se pega, más lejos viaja.',
         'Rf = distancia que avanzó la mancha dividida entre la distancia que avanzó el frente del disolvente, ambas medidas desde la línea de partida. Rf siempre está entre 0 y 1 y no tiene unidades.',
         'Rf se mantiene igual sin importar cuánto dure la corrida, siempre que el papel y el disolvente sean los mismos. Por eso Rf puede identificar una sustancia.',
         'Los carriles 2 a 5 son los colorantes puros. Un colorante de la tinta se identifica comparando su Rf (y su color) con un colorante puro corrido en el mismo papel.',
@@ -1286,7 +1286,7 @@ SimKit.altLang = {"href": "../chromatography.html", "label": "English", "lang": 
     },
     onControl: function (sim, id) { if (id === 'sample' || id === 'solvent' || id === 'low') sim.reset(true); },
     step: function (sim, dt) {
-      var st = sim.state; if (st.out) return; if (st.t === 0 && sim.get('low')) sim.log('Papel bajado con las manchas debajo del nivel del disolvente: los colorantes se van a lavar hacia el disolvente.'); st.t += dt * 20;
+      var st = sim.state; if (st.out) return; if (st.t === 0 && sim.get('low')) sim.log('Papel bajado con las manchas debajo del nivel del disolvente: los colorantes se van a disolver en el disolvente del frasco.'); st.t += dt * 20;
       var wet = Math.sqrt(Math.min(1, st.t / T_FULL)) * (FRONT_MAX + BASE - LEVEL); // height of wet paper above the solvent level
       st.front = Math.max(0, LEVEL + wet - BASE);
       if (st.front >= FRONT_MAX) { st.front = FRONT_MAX; st.out = true; sim.message('El disolvente está cerca de la parte de arriba, así que se sacó el papel. Haz clic en una mancha para medirla.'); }

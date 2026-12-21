@@ -1308,7 +1308,7 @@ SimKit.altLang = {"href": "../hess-law.html", "label": "English", "lang": "en"};
       y = 52;
       P.s.forEach(function (s, idx) {
         var m = parseFloat(sim.get('m' + (idx + 1)));
-        y += 30; D.text(ctx, 'Paso ' + (idx + 1) + ' tal como se da:', X0, y, { size: 12.5, color: '#51606f' }); D.text(ctx, eqText(net(s, 1)), X0 + 104, y, { size: 13.5, color: '#51606f' }); D.text(ctx, 'ΔH = ' + sgn(s.dH) + ' kJ', 560, y, { size: 13, color: '#51606f', align: 'left' });
+        y += 30; D.text(ctx, 'Paso ' + (idx + 1) + ' dado:', X0, y, { size: 12.5, color: '#51606f' }); D.text(ctx, eqText(net(s, 1)), X0 + 104, y, { size: 13.5, color: '#51606f' }); D.text(ctx, 'ΔH = ' + sgn(s.dH) + ' kJ', 560, y, { size: 13, color: '#51606f', align: 'left' });
         y += 24;
         if (m === 0) { D.text(ctx, 'todavía no se usa', X0 + 104, y, { size: 13.5, color: '#9aa5b1' }); }
         else { used++; var nm = net(s, m); addInto(total, nm); dHt += s.dH * m; cum.push(dHt); D.text(ctx, 'tú usas:', X0 + 40, y, { size: 12.5, bold: true }); D.text(ctx, eqText(nm), X0 + 104, y, { size: 15, bold: true }); D.text(ctx, 'ΔH = ' + sgn(s.dH * m) + ' kJ', 560, y, { size: 14, bold: true }); }

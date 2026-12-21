@@ -1222,7 +1222,7 @@ SimKit.altLang = {"href": "../molarity-dilution.html", "label": "English", "lang
       { id: 'v2', type: 'select', label: 'Matraz aforado para la solución diluida', value: '1', options: FLASK2.map(function (v, i) { return { value: String(i), label: v + ' mL' }; }) },
       { id: 'show', type: 'toggle', label: 'Mostrar los pasos resueltos', value: false }
     ],
-    table: { title: 'Soluciones preparadas', columns: [{ id: 's', label: 'Soluto' }, { id: 'm', label: 'Masa', unit: 'g', fixed: 1 }, { id: 'v1', label: 'Volumen concentrada', unit: 'mL', fixed: 0 }, { id: 'vp', label: 'Pipeta', unit: 'mL', fixed: 0 }, { id: 'v2', label: 'Volumen final', unit: 'mL', fixed: 0 }, { id: 'M2', label: 'Molaridad final' }],
+    table: { title: 'Soluciones preparadas', columns: [{ id: 's', label: 'Soluto' }, { id: 'm', label: 'Masa', unit: 'g', fixed: 1 }, { id: 'v1', label: 'Volumen de la concentrada', unit: 'mL', fixed: 0 }, { id: 'vp', label: 'Pipeta', unit: 'mL', fixed: 0 }, { id: 'v2', label: 'Volumen final', unit: 'mL', fixed: 0 }, { id: 'M2', label: 'Molaridad final' }],
       record: function (sim) { var c = calc(sim); return { s: c.s.f, m: c.m, v1: c.V1, vp: c.Vp, v2: c.V2, M2: sim.get('show') ? f(c.M2) + ' M' : 'tú la calculas' }; } },
     about: {
       model: [

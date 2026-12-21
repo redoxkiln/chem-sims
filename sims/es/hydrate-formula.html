@@ -1231,7 +1231,7 @@ SimKit.altLang = {"href": "../hydrate-formula.html", "label": "English", "lang":
       limits: [
         'La rapidez con que sale el agua es solo ilustrativa. Los hidratos reales pierden agua por etapas y a distintas temperaturas.',
         'Algunas sales anhidras reales se descomponen más si se sobrecalientan, y otras vuelven a tomar agua del aire al enfriarse. Ninguna de las dos cosas se modela.',
-        'La balanza mide hasta 0.01 g sin error aleatorio.'
+        'La balanza da lecturas con una resolución de 0.01 g y sin error aleatorio.'
       ],
       tryThis: [
         'Pesa, calienta 2 minutos, pesa otra vez y calcula x. Luego calienta hasta masa constante. ¿Cómo cambió x?',
@@ -1270,7 +1270,7 @@ SimKit.altLang = {"href": "../hydrate-formula.html", "label": "English", "lang":
       if (!sim.get('show')) { line('Ahora encuentra los moles de cada uno y la razón.', { color: '#51606f' }); if (!unk) line('Masa molar de ' + h.f + ': ' + h.M.toFixed(2) + ' g/mol.   Agua: 18.02 g/mol.', { size: 13, color: '#51606f' }); return; }
       line('Porcentaje de agua = ' + f2(water) + ' ÷ ' + f2(before - CRUC) + ' × 100 = ' + (water / (before - CRUC) * 100).toFixed(1) + '%');
       line('moles de H₂O = ' + f2(water) + ' g ÷ 18.02 g/mol = ' + f(nw) + ' mol');
-      if (unk) { line('Con un desconocido no puedes obtener los moles de sal sin su masa molar.', { size: 13, color: '#51606f' }); line('Compara el porcentaje de agua con cada candidato:', { size: 13, color: '#51606f' }); Object.keys(H).forEach(function (k) { var q = H[k]; line(q.f + '·' + q.x + 'H₂O: ' + (q.x * MW / (q.M + q.x * MW) * 100).toFixed(1) + '%', { size: 12.5, gap: 17 }); }); return; }
+      if (unk) { line('Con un hidrato desconocido no puedes obtener los moles de sal sin su masa molar.', { size: 13, color: '#51606f' }); line('Compara el porcentaje de agua con cada candidato:', { size: 13, color: '#51606f' }); Object.keys(H).forEach(function (k) { var q = H[k]; line(q.f + '·' + q.x + 'H₂O: ' + (q.x * MW / (q.M + q.x * MW) * 100).toFixed(1) + '%', { size: 12.5, gap: 17 }); }); return; }
       var ns = anh / h.M, ratio = nw / ns;
       line('moles de ' + h.f + ' = ' + f2(anh) + ' g ÷ ' + h.M.toFixed(2) + ' g/mol = ' + f(ns) + ' mol');
       line('x = ' + f(nw) + ' ÷ ' + f(ns) + ' = ' + ratio.toFixed(2), { bold: true, size: 16, color: C.red });

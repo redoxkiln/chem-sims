@@ -1245,15 +1245,15 @@ SimKit.altLang = {"href": "../le-chatelier-lab.html", "label": "English", "lang"
         'Cambiar una concentración cambia Q, no K. Cambiar la temperatura cambia la propia K. En una reacción exotérmica, calentar hace K más pequeña.',
         'Parte B: Mg(OH)₂(s) ⇌ Mg²⁺(aq) + 2 OH⁻(aq), con Ksp = 5.6 × 10⁻¹². El sólido es la turbidez blanca. La fenolftaleína muestra el OH⁻ disuelto: rosa cerca de 10⁻⁴ M, incolora cerca de 10⁻⁶ M.',
         'El Mg²⁺ extra (un ion común) hace que Q sea mayor que Ksp, así que algo de Mg(OH)₂ sale de la solución y la [OH⁻] baja unas cincuenta veces: el rosa desaparece.',
-        'El H⁺ elimina OH⁻ disuelto, así que Q baja de Ksp y se disuelve más sólido, lo que devuelve el rosa. Cada gota repite esto hasta que no queda sólido.',
+        'El H⁺ elimina OH⁻ disuelto, así que Q queda por debajo de Ksp y se disuelve más sólido, lo que devuelve el rosa. Cada gota repite esto hasta que no queda sólido.',
         'Cada concentración en los tubos se calcula con las expresiones de equilibrio, y los colores siguen esas concentraciones.'
       ],
       limits: [
-        'Esto es una simulación. Los reactivos reales incluyen ácido y nitrato de plata, y el baño caliente puede quemar. Haz la práctica real solo en un laboratorio escolar, con un profesor y goggles.',
+        'Esto es una simulación. Los reactivos reales incluyen ácido y nitrato de plata, y el baño caliente puede quemar. Haz la práctica real solo en un laboratorio escolar, con un profesor y lentes de seguridad (goggles).',
         'El cambio de entalpía que se usa en la Parte A es de unos −6 kJ/mol. Los valores publicados varían, y un tubo real puede cambiar de color más o menos que este al calentarlo.',
         'Las soluciones reales de Fe³⁺ contienen otras especies, y K depende de la fuerza iónica. Aquí se usa una sola K.',
         'La cantidad de Mg(OH)₂ sólido en cada tubo está fijada para que la turbidez desaparezca tras una docena de gotas de ácido. Tu conteo real depende de qué tan bien se agitó el frasco.',
-        'La rapidez con que se asienta cada tubo es solo ilustrativa.'
+        'La rapidez con que cada tubo llega al equilibrio es solo ilustrativa.'
       ],
       tryThis: [
         'Antes de cada botón: predice el desplazamiento y lo que verás, y luego compruébalo.',
@@ -1266,7 +1266,7 @@ SimKit.altLang = {"href": "../le-chatelier-lab.html", "label": "English", "lang"
       ]
     },
 
-    init: function (sim) { var st = sim.state; st.A = [freshA(), freshA(), freshA(), freshA()]; st.B = [freshB(), freshB(), freshB()]; st.focus = null; sim.message('Hay cuatro tubos de la solución roja lista. El tubo 1 es el control.'); },
+    init: function (sim) { var st = sim.state; st.A = [freshA(), freshA(), freshA(), freshA()]; st.B = [freshB(), freshB(), freshB()]; st.focus = null; sim.message('Hay cuatro tubos listos con la solución madre roja. El tubo 1 es el control.'); },
     onControl: function (sim, id) { if (id === 'part') { sim.state.focus = null; sim.message(sim.get('part') === 'A' ? 'Parte A: el tubo 1 es el control. Compara cada tubo con él.' : 'Parte B: tres tubos de Mg(OH)₂ agitado con fenolftaleína. Todos empiezan con una turbidez rosa pálida.'); } },
     update: function (sim) {
       var st = sim.state, now = Date.now(), dt = Math.min(0.1, st.clock ? (now - st.clock) / 1000 : 1 / 60), A = sim.get('part') === 'A', why = sim.get('why'), f = st.focus;

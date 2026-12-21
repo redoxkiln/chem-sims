@@ -1294,7 +1294,7 @@ SimKit.altLang = {"href": "../lewis-structures.html", "label": "English", "lang"
   }
   function check(sim) {
     var st = sim.state, s = status(sim), m = st.m, i;
-    for (i = 0; i < s.per.length; i++) if (s.per[i].el === 'H' && s.per[i].e !== 2) return [false, 'El hidrógeno tiene exactamente dos electrones: un enlace sencillo y ningún par libre.'];
+    for (i = 0; i < s.per.length; i++) if (s.per[i].el === 'H' && s.per[i].e !== 2) return [false, 'El hidrógeno completa su capa con exactamente dos electrones: un enlace sencillo y ningún par libre.'];
     if (s.used > s.need) return [false, 'Has colocado ' + s.used + ' electrones, pero solo hay ' + s.need + ' disponibles. Intenta compartir más: convierte pares libres en enlaces dobles o triples.'];
     if (s.used < s.need) return [false, 'Has colocado ' + s.used + ' de los ' + s.need + ' electrones de valencia. Agrega el resto como pares libres' + (st.m.adv ? ', en el átomo central si los átomos de afuera ya están completos.' : '.')];
     for (i = 0; i < s.per.length; i++) if (!s.per[i].ok) return [false, s.per[i].el + ' tiene ' + s.per[i].e + ' electrones a su alrededor. ' + (s.per[i].e < 8 ? 'Necesita más: comparte otro par con un vecino.' : 'Son demasiados para este átomo.')];

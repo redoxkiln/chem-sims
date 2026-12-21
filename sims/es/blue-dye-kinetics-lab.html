@@ -1228,7 +1228,7 @@ SimKit.altLang = {"href": "../blue-dye-kinetics-lab.html", "label": "English", "
 
   SimKit.create({
     title: 'Laboratorio: cinética de un colorante azul que se decolora con blanqueador',
-    tagline: 'El blanqueador decolora un colorante azul. Mide el tiempo de la decoloración para encontrar la ley de velocidad.',
+    tagline: 'El blanqueador decolora un colorante azul. Mide el tiempo de la decoloración para encontrar la ley de rapidez.',
     tryFirst: [{ label: 'Agregar colorante y registrar', press: 'Agregar colorante y Registrar' }],
     autoplay: false,
     dt: 1 / 60, resetKeepsControls: true,
@@ -1266,16 +1266,16 @@ SimKit.altLang = {"href": "../blue-dye-kinetics-lab.html", "label": "English", "
     about: {
       model: [
         'El ion hipoclorito, OCl⁻, del blanqueador destruye la parte de la molécula del colorante azul que absorbe luz a 630 nm, así que la solución se decolora. Por la ley de Beer, la absorbancia es proporcional a la concentración del colorante, así que la absorbancia sustituye a [colorante].',
-        'La ley de velocidad incluida es velocidad = k[OCl⁻][colorante], con k cercana a 0.19 L/(mol·s). Es de primer orden en cada reactivo. El valor de k cambia unos cuantos por ciento cada vez que se recarga o reinicia la página, como pasaría con la temperatura del salón.',
+        'La ley de rapidez incluida es rapidez = k[OCl⁻][colorante], con k cercana a 0.19 L/(mol·s). Es de primer orden en cada reactivo. El valor de k cambia en un pequeño porcentaje cada vez que se recarga o reinicia la página, como pasaría con la temperatura del salón.',
         'El blanqueador está en un exceso de varios miles a uno, así que [OCl⁻] se mantiene constante durante una corrida y el colorante se decolora como un proceso de primer orden con k(pseudo) = k[OCl⁻].',
         'Primer orden significa que ln(Abs) contra tiempo es una recta con pendiente −k(pseudo), y que todas las vidas medias duran lo mismo.',
         'Reducir a la mitad la concentración del blanqueador reduce a la mitad k(pseudo). La razón de los dos valores de k(pseudo) es igual a 2 elevado a la m, donde m es el orden en OCl⁻.',
         'Cada lectura tiene un pequeño error aleatorio de unos ±0.002 de absorbancia, como el instrumento real. Por eso ln(Abs) y 1/Abs se vuelven irregulares cuando la absorbancia es pequeña.'
       ],
       limits: [
-        'Esto es una simulación. El blanqueador daña los ojos y la piel. Haz el laboratorio real solo en un laboratorio escolar, con un docente y con goggles.',
+        'Esto es una simulación. El blanqueador daña los ojos y la piel. Haz el laboratorio real solo en un laboratorio escolar, con un docente y con lentes de seguridad (goggles).',
         'A una gota de colorante se le da una absorbancia fija de unos 0.125 en 50 mL. Las gotas reales varían más.',
-        'La segunda corrida en el mismo vaso trata la concentración del blanqueador como si no cambiara, lo cual es cierto con una precisión de una centésima de por ciento.',
+        'La segunda corrida en el mismo vaso trata la concentración del blanqueador como si no cambiara, lo cual es cierto con una precisión de 0.01%.',
         'La pendiente de la tangente sale de una curva suave que pasa por las primeras 15 lecturas.',
         'El mecanismo real de esta reacción es más complicado que un solo paso. Esta simulación solo reproduce los órdenes medidos.'
       ],
@@ -1329,8 +1329,8 @@ SimKit.altLang = {"href": "../blue-dye-kinetics-lab.html", "label": "English", "
         line('2. Para primer orden, k(pseudo) = −pendiente de ln(Abs) contra tiempo.');
         line('3. Repite con blanqueador al 0.30% y las mismas gotas de colorante.');
         line('4. k(pseudo, 0.60%) ÷ k(pseudo, 0.30%) = 2 elevado a la m.'); line('    m = log(razón) ÷ log 2. Compruébalo con las dos pendientes de las tangentes.', { gap: 17 });
-        line('5. Ley de velocidad: velocidad = k[OCl⁻]ᵐ[colorante]ⁿ.'); line('6. k = k(pseudo) ÷ [OCl⁻]ᵐ, con unidades.');
-        line('k(pseudo) no es la constante de velocidad. Lleva la concentración', { gap: 30, size: 12.5, color: grey }); line('del blanqueador escondida adentro.', { gap: 16, size: 12.5, color: grey }); return;
+        line('5. Ley de rapidez: rapidez = k[OCl⁻]ᵐ[colorante]ⁿ.'); line('6. k = k(pseudo) ÷ [OCl⁻]ᵐ, con unidades.');
+        line('k(pseudo) no es la constante de rapidez. Lleva la concentración', { gap: 30, size: 12.5, color: grey }); line('del blanqueador escondida adentro.', { gap: 16, size: 12.5, color: grey }); return;
       }
       if (!r || !r.done) { line('Termina una corrida y elígela en Analizar.', { color: grey }); return; }
       var kp = kPseudo(r), t2 = timeAt(r, 0.5), t4 = timeAt(r, 0.25), t8 = timeAt(r, 0.125);
@@ -1344,7 +1344,7 @@ SimKit.altLang = {"href": "../blue-dye-kinetics-lab.html", "label": "English", "
         line('razón = ' + ratio.toFixed(2) + '     m = log(' + ratio.toFixed(2) + ') ÷ log 2 = ' + m.toFixed(2) + '  →  m = ' + Math.round(m), { bold: true, color: C.blue });
         line('pendientes de las tangentes: ' + sg(tangent(hi), 3) + ' y ' + sg(tangent(lo), 3) + ' abs/s, razón ' + rt.toFixed(2));
         if (Math.abs(hi.pts[0][1] - lo.pts[0][1]) > 0.06) line('Los dos valores de A₀ son distintos, así que la razón de las tangentes no es exacta. Confía en la razón de las k.', { size: 12.5, color: C.red, gap: 18 });
-        line('velocidad = k[OCl⁻][colorante]     orden total 2', { bold: true, gap: 28 });
+        line('rapidez = k[OCl⁻][colorante]     orden total 2', { bold: true, gap: 28 });
         line('k = ' + sg(k1, 3) + ' s⁻¹ ÷ 0.0806 M = ' + sg(k1 / 0.0806, 3) + ' L/(mol·s)'); line('k = ' + sg(k2, 3) + ' s⁻¹ ÷ 0.0403 M = ' + sg(k2 / 0.0403, 3) + ' L/(mol·s)', { gap: 18 });
         line('[colorante]₀ = A₀ ÷ εb = ' + f3(hi.pts[0][1]) + ' ÷ (1.3 × 10⁵ × 1.00) = ' + sg(hi.pts[0][1] / EPS, 2) + ' M: mucho menos que el blanqueador.', { size: 12.5, color: grey, gap: 26 }); }
       if (r.finger) line('Las huellas digitales agregan absorbancia que nunca se desvanece, así que ln(Abs) se curva.', { size: 12.5, color: C.red, gap: 22 });

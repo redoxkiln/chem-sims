@@ -1322,7 +1322,7 @@ SimKit.altLang = {"href": "../titration-lab.html", "label": "English", "lang": "
       note: c > 1 ? 'Paso ' + c + ' de ' + n + '. Los pasos anteriores se completaron y usaron ' + f3((c - 1) * nA) + ' mmol de ' + T.ion + '.' : (n > 1 ? 'Paso 1 de ' + n + '.' : '') };
     if (nT > n * nA + tol) {
       out.title = 'Pasado el último punto de equivalencia'; out.control = [T.ion];
-      out.why = ['Exceso de ' + T.ion + ' que viene de la bureta determina el pH.', F[A.start + dir * n] + ' es tanto más débil que casi no aporta nada.']; excessStrong(nT - n * nA);
+      out.why = ['Exceso de ' + T.ion + ' que viene de la bureta determina el pH.', F[A.start + dir * n] + ' es mucho más débil, así que casi no aporta nada.']; excessStrong(nT - n * nA);
     } else if (atInt >= 0) {
       var m = A.start + dir * atInt;
       if (atInt === 0) start();

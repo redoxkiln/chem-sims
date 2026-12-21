@@ -1347,7 +1347,7 @@ SimKit.altLang = {"href": "../lighter-gas-lab.html", "label": "English", "lang":
     if (k.damp) out.push('  ! Encendedor húmedo: la segunda masa es demasiado alta, la masa de gas es demasiado pequeña y M sale demasiado baja.');
     if (k.lost) out.push('  ! Gas perdido: la masa salió del encendedor pero el volumen no se recogió. Hay menos moles, así que M sale demasiado alta.');
     if (k.spill) out.push('  ! Salió gas burbujeando por debajo de la probeta: se contó la masa pero no el volumen, así que M sale demasiado alta.');
-    if (k.air) out.push('  ! Entró aire a la probeta: el volumen incluye aire que nunca salió del encendedor, lo que baja M. El gas que se derramó la sube. ¿Cuál ganó?');
+    if (k.air) out.push('  ! Entró aire a la probeta: el volumen incluye aire que nunca salió del encendedor, lo que baja M. El gas que se escapó la sube. ¿Cuál ganó?');
     if (!k.damp && !k.lost && !k.spill && !k.air && Math.abs(d.dh) <= 0.3) out.push('  No hay errores registrados en este ensayo.');
     return out.join('\n');
   }
@@ -1380,7 +1380,7 @@ SimKit.altLang = {"href": "../lighter-gas-lab.html", "label": "English", "lang":
       { id: 'Pb', type: 'slider', label: 'Presión barométrica del día', min: 745, max: 770, step: 1, value: 758, unit: 'torr' },
       { type: 'button', label: 'Secar y pesar el encendedor', onClick: weigh },
       { type: 'button', label: 'Soltar gas (un apretón)', primary: true, onClick: squeeze },
-      { id: 'h', type: 'slider', label: 'Subir o bajar la probeta', min: 3.5, max: 24, step: 0.1, value: 15, format: function (v) { return 'la parte de arriba está a ' + Number(v).toFixed(1) + ' cm sobre el agua de la tarja'; }, hint: 'Muévela hasta que el nivel del agua adentro coincida con el de afuera. Nada te impide sacarla por completo del agua.' },
+      { id: 'h', type: 'slider', label: 'Subir o bajar la probeta', min: 3.5, max: 24, step: 0.1, value: 15, format: function (v) { return 'la parte de arriba está a ' + Number(v).toFixed(1) + ' cm sobre el agua de la tarja (fregadero)'; }, hint: 'Muévela hasta que el nivel del agua adentro coincida con el de afuera. Nada te impide sacarla por completo del agua.' },
       { type: 'button', label: 'Ensayo nuevo (volver a llenar la probeta)', onClick: function (sim) { newTrial(sim); sim.set('h', 15); physics(sim); renderCalc(sim); sim.message('Ensayo ' + sim.state.trialNo + ': probeta llena de agua otra vez, sin burbuja de aire. El mismo encendedor. Pésalo.'); } },
       { more: true, id: 'Ru', type: 'select', label: 'Constante de los gases R para el análisis resuelto', value: 'atm', options: [{ value: 'atm', label: 'R = 0.08206 L·atm/(mol·K)' }, { value: 'kPa', label: 'R = 8.314 L·kPa/(mol·K)' }, { value: 'torr', label: 'R = 62.36 L·torr/(mol·K)' }], hint: 'Una constante, tres unidades de presión (1 atm = 760 torr = 101.325 kPa). Elige la que coincida con la unidad de presión que uses.' },
       { more: true, type: 'heading', label: 'Errores para probar' },
@@ -1419,15 +1419,15 @@ SimKit.altLang = {"href": "../lighter-gas-lab.html", "label": "English", "lang":
         'Masa de gas = masa del encendedor antes − masa después. Los moles de gas salen de n = PV/RT. Masa molar = masa ÷ moles.',
         'R es una sola constante escrita en tres unidades de presión: 0.08206 L·atm/(mol·K) = 8.314 L·kPa/(mol·K) = 62.36 L·torr/(mol·K), ya que 1 atm = 760 torr = 101.325 kPa. El análisis resuelto usa la que elegiste en los controles.',
         'El gas recogido sobre agua está mezclado con vapor de agua. Por la ley de Dalton, P(gas) = P(barómetro) − P(vapor de agua) a la temperatura del agua. Las presiones de vapor son valores medidos.',
-        'El gas está a la presión barométrica solo cuando el nivel del agua dentro de la probeta coincide con el de afuera. Cada centímetro de agua de más adentro baja la presión del gas en 0.74 torr, así que el gas se expande y el volumen se lee demasiado grande.',
+        'El gas está a la presión barométrica solo cuando el nivel del agua dentro de la probeta coincide con el de afuera. Cada centímetro adicional de altura del agua adentro baja la presión del gas en 0.74 torr, así que el gas se expande y el volumen se lee demasiado grande.',
         'El encendedor contiene butano puro (58.12 g/mol) o butano mezclado con 10 a 30 por ciento en moles de propano (44.10 g/mol). Se elige una vez al abrir la página y no cambia en ningún ensayo ni al Reiniciar, como un encendedor real. Vuelve a cargar la página para tener otro encendedor.',
         'Nada detiene la probeta. Saca su boca del agua y el agua empieza a salirse mientras entra aire del cuarto. Vuelve a meterla y el aire atrapado se cuenta en el volumen. Súbela lo suficiente, o agrega demasiado gas, y saldrá gas burbujeando por debajo de la boca.',
         'Cada error (pesar húmedo, burbujas que no entran a la probeta, gas soltado al cuarto, aire que entra, gas derramado por la boca, niveles sin igualar al leer) se registra en el momento en que ocurre, con la hora y el número de ensayo. Las notas de la tabla de datos y las advertencias del análisis resuelto salen de esa bitácora, no de cómo quedan los interruptores al final.',
-        'La balanza mide hasta 0.001 g y la probeta hasta 0.5 mL. En cada pesada cuidadosa el encendedor tiene la misma película delgada de agua, así que se cancela.',
+        'La balanza lee con resolución de 0.001 g y la probeta, de 0.5 mL. En cada pesada cuidadosa el encendedor tiene la misma película delgada de agua, así que se cancela.',
         'Cerca del 1.5% del gas se disuelve en el agua al subir, como una pequeña pérdida real.'
       ],
       limits: [
-        'Esto es una simulación. El gas de encendedor es inflamable. La práctica real se hace solo en un laboratorio escolar, con un profesor, goggles, buena ventilación y sin flamas ni chispas cerca. No lo intentes en casa.',
+        'Esto es una simulación. El gas de encendedor es inflamable. La práctica real se hace solo en un laboratorio escolar, con un profesor, lentes de seguridad (goggles), buena ventilación y sin flamas ni chispas cerca. No lo intentes en casa.',
         'El gas se trata como ideal. El butano real cerca de la temperatura ambiente se desvía cerca de un 3%, lo que hace que un resultado real salga un poco alto.',
         'El n-butano y el isobutano tienen la misma masa molar, así que este experimento no puede distinguirlos.',
         'Cada apretón suelta una cantidad al azar, de unos 9 a 13 mL.',

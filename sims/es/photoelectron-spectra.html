@@ -1226,12 +1226,12 @@ SimKit.altLang = {"href": "../photoelectron-spectra.html", "label": "English", "
     ],
     about: {
       model: [
-        'En la espectroscopia de fotoelectrones, luz de energía conocida arranca un electrón. La energía que sobra como movimiento dice cuánta energía costó arrancarlo: la energía de enlace.',
+        'En la espectroscopia de fotoelectrones, luz de energía conocida arranca un electrón. La energía que sobra como movimiento dice cuánta energía costó arrancarlo: la energía de enlace del electrón (no es la energía de un enlace químico).',
         'Cada pico es un subnivel. La altura de un pico es proporcional al número de electrones en ese subnivel.',
         'Los picos de más a la izquierda son electrones muy sujetos, cerca del núcleo. El pico de más a la derecha es el subnivel más externo. Su energía es la primera energía de ionización.',
         'El eje de energía va al revés (alto a la izquierda) y es una escala logarítmica, para que los electrones 1s de cientos de MJ/mol y los de valencia de menos de 1 MJ/mol quepan en una sola gráfica.',
         'Las energías de enlace son valores experimentales de tablas en MJ/mol para los elementos 1 a 20.',
-        'Al avanzar en un periodo, cada pico se mueve a la izquierda: más protones jalan más fuerte cada subnivel.'
+        'Al avanzar en un periodo, cada pico se mueve a la izquierda: más protones atraen con más fuerza cada subnivel.'
       ],
       limits: [
         'Los espectros reales tienen anchos de pico, desdoblamientos y fondo que no se muestran. Las alturas reales de los picos también dependen de qué tan fácil absorbe la luz cada subnivel, así que solo son más o menos proporcionales al número de electrones.',
@@ -1269,15 +1269,15 @@ SimKit.altLang = {"href": "../photoelectron-spectra.html", "label": "English", "
       var y = 402, last = pk[pk.length - 1];
       if (mode === 'explore') { if (sim.get('cfg')) D.text(ctx, 'Configuración electrónica:  ' + config(i), X0, y, { size: 15, bold: true, color: C.blue }); else D.text(ctx, 'Lee la configuración en los picos, de izquierda a derecha. Luego actívala para comprobar.', X0, y, { size: 13.5, color: grey });
         D.text(ctx, 'El pico de más a la derecha (' + last.sub + ', ' + last.e + ' MJ/mol) es el subnivel más externo. Esa energía es la primera energía de ionización.', X0, y + 26, { size: 13 });
-        D.text(ctx, 'El pico 1s está más a la izquierda: esos electrones sienten casi todo el jalón de ' + (i + 1) + ' protón' + (i ? 'es' : '') + '.', X0, y + 48, { size: 13 }); }
+        D.text(ctx, 'El pico 1s es el de más a la izquierda: esos electrones sienten casi toda la atracción de ' + (i + 1) + ' protón' + (i ? 'es' : '') + '.', X0, y + 48, { size: 13 }); }
       else if (mode === 'compare') { var j = Number(sim.get('el2')), a = EL[i], b = EL[j], pj = peaks(j); if (i === j) D.text(ctx, 'Elige dos elementos distintos.', X0, y, { size: 14 }); else { var hi = j > i ? b : a, lo = j > i ? a : b, zh = Math.max(i, j) + 1, zl = Math.min(i, j) + 1;
           D.text(ctx, '1s:  ' + a[0] + ' ' + pk[0].e + '   y   ' + b[0] + ' ' + pj[0].e + ' MJ/mol', X0, y, { size: 14.5, bold: true });
-          D.text(ctx, 'Cada pico compartido del ' + hi[1] + ' está más a la izquierda: ' + zh + ' protones, contra ' + zl + ' en el ' + lo[1] + ', jalan más fuerte cada subnivel.', X0, y + 26, { size: 13 });
+          D.text(ctx, 'Cada pico compartido del ' + hi[1] + ' está más a la izquierda: ' + zh + ' protones, contra ' + zl + ' en el ' + lo[1] + ', atraen con más fuerza cada subnivel.', X0, y + 26, { size: 13 });
           if (pj.length !== pk.length) D.text(ctx, 'Un átomo tiene un pico extra muy a la derecha: un subnivel nuevo y más alto cuyos electrones son mucho más fáciles de arrancar.', X0, y + 48, { size: 13 });
           else D.text(ctx, 'Los mismos subniveles en los dos. Compara las alturas del último pico para ver a dónde se fueron los electrones extra.', X0, y + 48, { size: 13 });
           if (sim.get('cfg')) D.text(ctx, a[0] + ':  ' + config(i) + '          ' + b[0] + ':  ' + config(j), X0, y + 74, { size: 14, bold: true, color: C.blue }); } }
       else { if (solved) { D.text(ctx, 'Correcto: ' + EL[i][1] + ',  ' + config(i), X0, y, { size: 16, bold: true, color: C.green || C.blue }); D.text(ctx, 'Presiona Nuevo elemento misterioso para otro.', X0, y + 26, { size: 13, color: grey }); }
-        else { D.text(ctx, 'Cómo resolverlo', X0, y, { size: 14, bold: true }); D.text(ctx, '1. Lee la altura de cada pico: esa cantidad de electrones.   2. Súmalos: el total es el número atómico.', X0, y + 24, { size: 13 }); D.text(ctx, '3. Comprueba: de izquierda a derecha, los picos deben llenarse como 1s, 2s, 2p, 3s, 3p, 4s.', X0, y + 46, { size: 13 }); if (st.result === 'wrong') D.text(ctx, 'Todavía no. Intenta otra vez.', X0, y + 72, { size: 14, bold: true, color: C.red }); } }
+        else { D.text(ctx, 'Cómo resolverlo', X0, y, { size: 14, bold: true }); D.text(ctx, '1. Lee la altura de cada pico: es el número de electrones.   2. Súmalos: el total es el número atómico.', X0, y + 24, { size: 13 }); D.text(ctx, '3. Comprueba: de izquierda a derecha, los picos deben llenarse como 1s, 2s, 2p, 3s, 3p, 4s.', X0, y + 46, { size: 13 }); if (st.result === 'wrong') D.text(ctx, 'Todavía no. Intenta otra vez.', X0, y + 72, { size: 14, bold: true, color: C.red }); } }
     }
   });
 })();

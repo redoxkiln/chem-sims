@@ -1203,8 +1203,8 @@ SimKit.altLang = {"href": "../organic-functional-groups.html", "label": "English
     alkene: { label: 'Alqueno (doble enlace C=C)', min: 2, pos: 1, group: 'Doble enlace C=C', gen: 'CₙH₂ₙ', note: 'Insaturado: el doble enlace significa dos hidrógenos menos. Los carbonos del doble enlace son planos (trigonal plana, 120°).' },
     alkyne: { label: 'Alquino (triple enlace C≡C)', min: 2, pos: 1, group: 'Triple enlace C≡C', gen: 'CₙH₂ₙ₋₂', note: 'Insaturado: el triple enlace significa cuatro hidrógenos menos. Los carbonos del triple enlace son lineales (180°).' },
     halo: { label: 'Haloalcano (–Cl)', min: 1, pos: 1, group: '–Cl (un halógeno)', gen: 'R–Cl', note: 'El enlace C–Cl es polar, así que hay fuerzas dipolares además de las de dispersión.' },
-    alcohol: { label: 'Alcohol (–OH)', min: 1, pos: 1, group: '–OH (hidroxilo)', gen: 'R–OH', note: 'El grupo O–H puede formar puentes de hidrógeno. Los alcoholes hierven mucho más alto que los alcanos de tamaño parecido, y los pequeños se mezclan con el agua.' },
-    ether: { label: 'Éter (C–O–C)', min: 1, two: 1, group: 'C–O–C', gen: 'R–O–R′', note: 'Polar, pero no hay O–H, así que las moléculas de éter no pueden formar puentes de hidrógeno entre sí. Hierve más bajo que el alcohol con la misma fórmula.' },
+    alcohol: { label: 'Alcohol (–OH)', min: 1, pos: 1, group: '–OH (hidroxilo)', gen: 'R–OH', note: 'El grupo O–H puede formar puentes de hidrógeno. Los alcoholes hierven a temperaturas mucho más altas que los alcanos de tamaño parecido, y los pequeños se mezclan con el agua.' },
+    ether: { label: 'Éter (C–O–C)', min: 1, two: 1, group: 'C–O–C', gen: 'R–O–R′', note: 'Polar, pero no hay O–H, así que las moléculas de éter no pueden formar puentes de hidrógeno entre sí. Hierve a menor temperatura que el alcohol con la misma fórmula.' },
     aldehyde: { label: 'Aldehído (–CHO)', min: 1, group: 'C=O al FINAL de la cadena', gen: 'R–CHO', note: 'Un grupo carbonilo (C=O) en un carbono del extremo, que también tiene un H. Polar: fuerzas dipolares.' },
     ketone: { label: 'Cetona (C=O dentro de la cadena)', min: 3, pos: 2, group: 'C=O DENTRO de la cadena', gen: 'R–CO–R′', note: 'Un grupo carbonilo (C=O) con carbono a ambos lados. Polar: fuerzas dipolares, pero sin puentes de hidrógeno entre moléculas de cetona.' },
     acid: { label: 'Ácido carboxílico (–COOH)', min: 1, group: '–COOH (carboxilo)', gen: 'R–COOH', note: 'Un C=O y un O–H en el mismo carbono. Ácido débil: el hidrógeno del O–H se puede donar. Puentes de hidrógeno fuertes, así que puntos de ebullición altos.' },
@@ -1240,7 +1240,7 @@ SimKit.altLang = {"href": "../organic-functional-groups.html", "label": "English
 
   SimKit.create({
     title: 'Grupos funcionales orgánicos y nomenclatura',
-    tagline: 'Arma una cadena de carbono, agrega un grupo y nómbrala.',
+    tagline: 'Arma una cadena de carbonos, agrega un grupo y nómbrala.',
     tryFirst: 'Cambia el número de carbonos y observa cómo cambia el nombre.',
     transport: false, clock: false, resetKeepsControls: true,
     controls: [
@@ -1311,7 +1311,7 @@ SimKit.altLang = {"href": "../organic-functional-groups.html", "label": "English
       if (quiz || sim.get('name')) { D.text(ctx, mol.name, 28, y + 8, { size: 22, bold: true, color: C.blue }); if (COMMON[mol.name]) D.text(ctx, 'también conocido como ' + COMMON[mol.name], 772, y + 6, { size: 13, color: grey, align: 'right' }); }
       else D.text(ctx, 'Nombre oculto. Dedúcelo y luego activa Mostrar el nombre.', 28, y + 6, { size: 14, color: grey });
       D.text(ctx, 'Fórmula:  ' + formula(mol) + '        Familia: ' + F.label.replace(/ \(.*/, '').toLowerCase() + ',  ' + F.gen + '        Grupo:  ' + F.group, 28, y + 38, { size: 13.5 });
-      var stem = fam === 'ester' ? PRE[Math.min(Number(quiz ? st.q2 : sim.get('n2')), 4)] + 'il = ' + Math.min(Number(quiz ? st.q2 : sim.get('n2')), 4) + ' C del lado del O;  ' + PRE[mol.n] + ' = ' + mol.n + ' C del lado del C=O (cuenta el carbono del C=O)' : fam === 'ether' ? 'cada grupo de carbono se nombra por su longitud y luego se ordenan alfabéticamente' : PRE[mol.n] + ' = ' + mol.n + ' carbono' + (mol.n > 1 ? 's' : '') + (fam !== 'alkane' && F.pos && mol.name.match(/^\d/) ? ';   el número ' + mol.p + ' = el grupo está en el carbono ' + mol.p + ', contando desde el extremo más cercano' : F.pos && mol.n > 2 ? ';   no hace falta número: solo un lugar da una molécula distinta' : '');
+      var stem = fam === 'ester' ? PRE[Math.min(Number(quiz ? st.q2 : sim.get('n2')), 4)] + 'il = ' + Math.min(Number(quiz ? st.q2 : sim.get('n2')), 4) + ' C del lado del O;  ' + PRE[mol.n] + ' = ' + mol.n + ' C del lado del C=O (cuenta el carbono del C=O)' : fam === 'ether' ? 'cada grupo de carbono se nombra por su longitud y luego se ordenan alfabéticamente' : PRE[mol.n] + ' = ' + mol.n + ' carbono' + (mol.n > 1 ? 's' : '') + (fam !== 'alkane' && F.pos && mol.name.match(/^\d/) ? ';   el número ' + mol.p + ' = el grupo está en el carbono ' + mol.p + ', contando desde el extremo más cercano' : F.pos && mol.n > 2 ? ';   no hace falta número: el grupo solo puede ir en una posición sin que se repita la molécula' : '');
       D.text(ctx, 'Partes del nombre:  ' + stem, 28, y + 62, { size: 13 });
       var words = F.note.split(' '), line = '', ly = y + 92; ctx.font = '13.5px sans-serif'; words.forEach(function (w) { if (ctx.measureText(line + w).width > 730) { D.text(ctx, line, 28, ly, { size: 13.5, color: '#16202b' }); line = ''; ly += 20; } line += w + ' '; }); D.text(ctx, line, 28, ly, { size: 13.5 });
       if (!quiz && mol.n > Number(sim.get('n'))) D.text(ctx, 'Esta familia necesita al menos ' + F.min + ' carbonos, así que se muestran ' + F.min + '.', 28, ly + 28, { size: 12.5, color: C.red });
