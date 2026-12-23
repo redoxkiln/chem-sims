@@ -57,8 +57,10 @@ body.sk-big{font-size:1.2rem}
 .sk-btnrow{display:flex;flex-wrap:wrap;gap:8px}
 .sk-readouts{display:grid;grid-template-columns:repeat(auto-fit,minmax(125px,1fr));gap:8px}
 .sk-ro{border:1px solid var(--sk-line);border-left:4px solid var(--sk-line);border-radius:8px;padding:6px 8px;background:#fafbfc;min-width:0}
-.sk-ro .sk-rl{font-size:.875rem;color:var(--sk-soft);line-height:1.3}
+.sk-ro .sk-rl{overflow-wrap:anywhere;font-size:.875rem;color:var(--sk-soft);line-height:1.3}
 .sk-ro .sk-rv{font-size:1.35em;font-weight:700;font-variant-numeric:tabular-nums;line-height:1.15}
+:lang(es) .sk-ro .sk-rl{hyphens:auto}
+.sk-ro .sk-rv.sk-long,.sk-ro .sk-rv .sk-long{font-size:1.08rem;white-space:nowrap}
 .sk-ro .sk-ru{font-size:.875rem;font-weight:600;color:var(--sk-soft);margin-left:4px;display:inline-block}
 .sk-msg{margin-top:8px;color:#9a4a08;font-weight:600;min-height:1.4em}
 .sk-graphs{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:14px}
@@ -720,14 +722,15 @@ button:focus-visible,input:focus-visible,select:focus-visible,summary:focus-visi
     stageCard.appendChild(canvas); left.appendChild(stageCard);
     var bar = el('div', 'sk-transport'); stageCard.appendChild(bar);
     var TIME_WORD = 'Tiempo ';
-    var bPlay = el('button', 'sk-btn sk-primary', 'Pausa'), bStep = el('button', 'sk-btn', 'Paso'), bReset = el('button', 'sk-btn', 'Reiniciar');
-    bPlay.type = bStep.type = bReset.type = 'button';
+    var bPlay = el('button', 'sk-btn sk-primary', 'Pausa'), bStep = el('button', 'sk-btn', 'Paso'), bReset = el('button', 'sk-btn', 'Reiniciar'), bAgain = el('button', 'sk-btn', 'Nueva corrida');
+    bPlay.type = bStep.type = bReset.type = bAgain.type = 'button';
+    bAgain.title = 'Empieza el experimento otra vez con los mismos ajustes'; bReset.title = 'Regresa todos los ajustes a como estaban al abrir la página y oculta las respuestas. Tu tabla de datos y tu bitácora de laboratorio se quedan.';
     var spLab = el('label', '', 'Velocidad '), spSel = el('select');
     (def.speeds || [0.25, 0.5, 1, 2, 4]).forEach(function (s) { var o = el('option', '', s + '×'); o.value = s; if (s === 1) o.selected = true; spSel.appendChild(o); });
     spSel.className = 'sk-sel';
     spLab.appendChild(spSel);
     var clock = el('span', 'sk-clock', '');
-    bar.appendChild(bPlay); bar.appendChild(bStep); bar.appendChild(bReset); bar.appendChild(spLab); bar.appendChild(clock);
+    bar.appendChild(bPlay); bar.appendChild(bStep); if (def.runAgain) bar.appendChild(bAgain); bar.appendChild(bReset); bar.appendChild(spLab); bar.appendChild(clock);
     var bCopyCalc = el('button', 'sk-btn sk-copycalc', 'Copiar cálculos'); bCopyCalc.type = 'button';
     bCopyCalc.title = 'Copia como texto simple los pasos resueltos y las etiquetas de la imagen, los ajustes, las mediciones, la tabla de datos y la bitácora de laboratorio';
     if (def.copyButton !== false) bar.appendChild(bCopyCalc);
@@ -832,13 +835,13 @@ button:focus-visible,input:focus-visible,select:focus-visible,summary:focus-visi
       if (c.type === 'toggle') return v ? 'sí' : 'no';
       return fmtCtl(c, v);
     }
-    function beginChange(id) { if (!base[id]) base[id] = { v: sim.values[id], ro: roSnap() }; }
+    function beginChange(id) { if (!base[id]) { sim._cut = false; } if (!base[id]) base[id] = { v: sim.values[id], ro: roSnap() }; }
     function endChange(id) {
       var b = base[id]; if (!b) return; delete base[id];
       var c = sim._ctl[id] && sim._ctl[id].def; if (!c) return;
       var oldW = ctlWords(c, b.v), newW = ctlWords(c, sim.values[id]);
       var head = c.type === 'toggle' ? ctlLabel(c) + ': ' + newW + '.' : (oldW === newW ? '' : ctlLabel(c) + ': ' + oldW + ' → ' + newW + '.');
-      sim._saidPending = { head: head, text: c.said ? c.said(sim, sim.values[id], b.v) : '', ro: b.ro, now: true, skip: ctlLabel(c) };
+      sim._saidPending = { head: head, text: c.said ? c.said(sim, sim.values[id], b.v) : '', ro: b.ro, now: true, skip: ctlLabel(c), fresh: def.runAgain && sim._cut };
     }
     function num(t) {
       if (typeof t !== 'string') return NaN;
@@ -851,14 +854,16 @@ button:focus-visible,input:focus-visible,select:focus-visible,summary:focus-visi
     function composeSaid(p) {
       var parts = []; if (p.head) parts.push(p.head); if (p.text) parts.push(p.text);
       // a new note from the sim comes first after the control sentence
-      var newMsg = sim._msgText && sim._msgText !== p.ro._msg; if (newMsg && !p.text) parts.push(sim._msgText);
+      var newMsg = sim._msgText && sim._msgText !== p.ro._msg; if (newMsg && !p.text && !(p.fresh && sim.running)) parts.push(sim._msgText);
       // Readouts that changed, worded plainly. Skipped while a process is running (the numbers move on their own then).
       var live = sim.running && def.transport !== false;
-      if (live && !p.later && !p.text && def.saidReadouts !== false) sim._saidLater = { at: Date.now() + 2000, p: { head: p.head, text: '', ro: p.ro, later: true } };
-      if (!p.text && !newMsg && (!live || p.later) && def.saidReadouts !== false) {
+      if (p.fresh && !p.text) parts.push('Empezó una corrida nueva con este ajuste.');       // never compare a finished run with one that has just begun
+      if (live && !p.fresh && !p.later && !p.text && def.saidReadouts !== false) sim._saidLater = { at: Date.now() + 2000, p: { head: p.head, text: '', ro: p.ro, later: true } };
+      if (!p.text && !newMsg && !p.fresh && (!live || p.later) && def.saidReadouts !== false) {
         var now = roSnap(), said = 0, more = 0;
         (def.readouts || []).forEach(function (rd) {
-          var k = rd.id, a = p.ro[k], z = now[k]; if (a === undefined || z === undefined || a === z || z === '—') return;
+          var k = rd.id, a = p.ro[k], z = now[k]; if (a === undefined || z === undefined || a === z || z === '—' || /^\s*\?/.test(z)) return;   // a hidden answer ("?") is never read out
+          if (/^\s*\?/.test(a)) a = '—';
           // while a process runs, only report clear changes (numbers wobble a little on their own)
           if (p.later) { var xa = num(a), xz = num(z); if (!(isFinite(xa) && isFinite(xz)) || Math.abs(xz - xa) <= 0.08 * Math.max(Math.abs(xa), Math.abs(xz))) return; }
           if (said >= 2) { more++; return; }
@@ -872,10 +877,10 @@ button:focus-visible,input:focus-visible,select:focus-visible,summary:focus-visi
       }
       if (sim.rows.length > p.ro._rows) parts.push('Se agregó la fila ' + sim.rows.length + ' a la tabla de datos.');
       // still nothing but the control sentence: quote the new words that appeared on the picture
-      if (parts.length <= (p.head ? 1 : 0) && p.ro._st && !p.later) {
+      if (parts.length <= (p.head ? 1 : 0) && p.ro._st && !p.later && !p.fresh) {
         var old = {}; p.ro._st.forEach(function (x) { old[x] = 1; });
         var fresh = (sim._stageText || []).map(function (t) { return t.s.trim(); }).filter(function (x) { return !old[x] && x.length >= 12 && /[a-z].* /i.test(x); });
-        var said2 = fresh.slice(0, 2).join(' '); if (said2.length > 170) said2 = said2.slice(0, 168) + '…';
+        var said2 = fresh.slice(0, 2).join(' · '); if (said2.length > 170) said2 = said2.slice(0, 168) + '…';
         if (said2) parts.push(said2);
       }
       var t = parts.join(' ');
@@ -1023,15 +1028,20 @@ button:focus-visible,input:focus-visible,select:focus-visible,summary:focus-visi
       blocks.sort(function (a, b) { return top(a) - top(b); });
       function lines(g) { g.sort(function (a, b) { return Math.abs(a.y - b.y) < 4 ? a.x - b.x : a.y - b.y; }); var L = [], cur = null; g.forEach(function (t) { if (cur && Math.abs(t.y - cur.y) < 4) cur.s += '   ' + t.s; else { cur = { y: t.y, s: t.s }; L.push(cur); } }); return L.map(function (l) { return l.s; }); }
       var out = blocks.map(function (g) { return lines(g).join('\n'); });
+      rest = rest.filter(function (t) { return !/^[\s\d.,+\-−×⁰¹²³⁴⁵⁶⁷⁸⁹⁻]+$/.test(t.s); });   // bare numbers beside an axis or a scale mean nothing in a pasted copy
       if (rest.length) out.push(lines(rest).join('\n'));
       return out.join('\n\n');
     }
     sim.stageText = stageText;
     function readoutText() { var L = []; for (var k in sim._ro) { var r = sim._ro[k]; if (r.box.classList.contains('sk-hide')) continue; L.push(r.label.textContent + ': ' + r.num.textContent + (r.unit.textContent ? ' ' + r.unit.textContent : '')); } return L.join('\n'); }
-    function controlText() { var L = []; (def.controls || []).forEach(function (c) { var C = sim._ctl[c.id]; if (!c.id || !C || C.box.classList.contains('sk-hide') || c.type === 'toggle') return; var v = sim.values[c.id]; if (c.type === 'select') { var o = (c.options || []).filter(function (x) { return String(x.value) === String(v); })[0]; v = o ? o.label : v; } else if (c.format) v = c.format(v, sim); else v = v + (c.unit ? ' ' + c.unit : ''); L.push(c.label + ': ' + v); }); return L.join('\n'); }
+    function controlText() { var L = []; (def.controls || []).forEach(function (c) { var C = sim._ctl[c.id]; if (!c.id || !C || C.box.classList.contains('sk-hide') || c.type === 'toggle' || c.type === 'button' || c.type === 'heading') return; var v = sim.values[c.id]; if (c.type === 'select') { var so = C.input.options[C.input.selectedIndex]; v = so ? so.textContent : v; } else if (c.format) v = c.format(v, sim); else v = v + (c.unit ? ' ' + c.unit : ''); if (v !== undefined) L.push(ctlLabel(c) + ': ' + v); });
+      var on = (def.controls || []).filter(function (c) { return c.type === 'toggle' && c.id && sim.values[c.id] && !sim._ctl[c.id].box.classList.contains('sk-hide'); }).map(ctlLabel);
+      if (on.length) L.push('Activado: ' + on.join('; '));   // a grader can see that worked steps or answers were showing
+      return L.join('\n'); }
     bCopyCalc.addEventListener('click', function () {
       sim.render();
-      var parts = [(def.title || 'Simulación') + '   (' + new Date().toLocaleString() + ')'];
+      var parts = [(def.title || 'Simulación') + '   (' + new Date().toLocaleString() + ')', 'Nombre:\nMi respuesta:'];
+      if (def.copyExtra) { var cx = def.copyExtra(sim); if (cx) parts.push(cx); }
       var ct = controlText(); if (ct) parts.push('Ajustes\n' + ct);
       var rt = readoutText(); if (rt) parts.push('Mediciones\n' + rt);
       var st = stageText(); if (st) parts.push('En la imagen (pasos resueltos y etiquetas)\n' + st);
@@ -1054,7 +1064,7 @@ button:focus-visible,input:focus-visible,select:focus-visible,summary:focus-visi
     sim.readout = function (id, value, digits) {
       var r = sim._ro[id]; if (!r) return;
       var s = typeof value === 'string' ? value : (r.def.fixed !== undefined ? SimKit.fixed(value, r.def.fixed) : SimKit.fmt(value, digits || r.def.sig || 3));
-      if (s !== r.last) { r.num.textContent = s; r.last = s; }
+      if (s !== r.last) { r.num.textContent = s; r.last = s; r.num.classList.toggle('sk-long', s.length > 8 && s.indexOf('×') > 0); }
     };
     sim.readoutLabel = function (id, label, unit) { var r = sim._ro[id]; if (!r) return; if (label !== undefined) r.label.textContent = label; if (unit !== undefined) r.unit.textContent = unit; };
     sim.showReadout = function (id, on) { var r = sim._ro[id]; if (r) r.box.classList.toggle('sk-hide', !on); };
@@ -1084,6 +1094,7 @@ button:focus-visible,input:focus-visible,select:focus-visible,summary:focus-visi
     sim.play = function () { sim.running = true; transportLook(); };
     sim.reset = function (keepControls) {
       if (!keepControls) (def.controls || []).forEach(function (c) { if (c.id && c.value !== undefined) sim.set(c.id, c.value); });
+      if (sim.t > 0) sim._cut = true;       // a run was under way
       sim.t = 0; sim.state = {}; sim.message('');
       for (var k in sim._graphs) sim._graphs[k].clear();
       if (def.init) def.init(sim);
@@ -1092,7 +1103,16 @@ button:focus-visible,input:focus-visible,select:focus-visible,summary:focus-visi
 
     bPlay.addEventListener('click', function () { if (sim.running) { sim.pause(); saidEl.textContent = 'En pausa' + (clock.textContent ? ' en ' + clock.textContent.replace(TIME_WORD, '') : '') + '. Paso avanza un poco a la vez.'; } else { sim.play(); saidEl.textContent = 'En marcha.'; } saidAt = Date.now(); });
     bStep.addEventListener('click', function () { sim.pause(); advance(def.stepSize || 10); sim._redraw = true; sim._afterStep = true; });
-    bReset.addEventListener('click', function () { sim.newTrial(); sim.reset(!!def.resetKeepsControls); if (def.autoplay !== false) sim.play(); else if (def.transport !== false) sim.pause(); saidEl.textContent = 'Reiniciar: de vuelta al inicio.'; });
+    function startOver(keep) {
+      sim.newTrial(); sim.reset(keep);
+      if (!keep && def.onReset) def.onReset(sim);
+      if (def.autoplay !== false) sim.play(); else if (def.transport !== false) sim.pause();
+      sim._saidPending = null;
+      saidEl.textContent = keep ? 'Corrida nueva, mismos ajustes.' : 'Reiniciar: todos los ajustes están como al abrir la página.' + (sim.rows.length ? ' Tu tabla de datos sigue aquí. Presiona Borrar para vaciarla.' : '');
+      saidAt = Date.now();
+    }
+    bReset.addEventListener('click', function () { startOver(false); });
+    bAgain.addEventListener('click', function () { startOver(true); });
     spSel.addEventListener('change', function () { sim.speed = Number(spSel.value); });
 
     // pointer input on the stage, in stage units
@@ -1275,7 +1295,7 @@ SimKit.altLang = {"href": "../molecular-shapes.html", "label": "English", "lang"
     dt: 1 / 60, clock: false, transport: false, autoplay: true,
     controls: [
       { id: 'level', type: 'select', label: 'Nivel', value: 'basic', options: [{ value: 'basic', label: 'Hasta 4 dominios de electrones' }, { value: 'adv', label: 'Hasta 6 dominios de electrones (octetos expandidos)' }] },
-      { id: 'ex', type: 'select', label: 'Molécula o ion', value: 'h2o', options: [{ value: 'own', label: 'Armar la mía con los deslizadores' }].concat(KEYS.map(function (k) { return { value: k, label: EX[k].f + '  ' + EX[k].n + (EX[k].adv ? '  (requiere el nivel de 6 dominios)' : '') }; })) },
+      { id: 'ex', type: 'select', label: 'Molécula o ion', value: 'h2o', options: [{ value: 'own', label: 'Armar la mía con los deslizadores' }].concat(KEYS.map(function (k) { return { value: k, label: EX[k].f + '  ' + EX[k].n + (EX[k].adv ? '  (requiere el nivel de hasta 6)' : '') }; })) },
       { more: true, id: 'b', type: 'slider', label: 'Átomos enlazados al átomo central', min: 1, max: 6, step: 1, value: 2 },
       { more: true, id: 'lp', type: 'slider', label: 'Pares libres en el átomo central', min: 0, max: 3, step: 1, value: 2 },
       { type: 'heading', label: 'Mostrar' },
@@ -1287,7 +1307,7 @@ SimKit.altLang = {"href": "../molecular-shapes.html", "label": "English", "lang"
       { type: 'button', label: 'Dame una para predecir', primary: true, onClick: function (sim) {
         var adv = sim.get('level') === 'adv', pool = KEYS.filter(function (k) { return adv || !EX[k].adv; }), pick;
         do { pick = pool[Math.floor(Math.random() * pool.length)]; } while (pick === sim.get('ex') && pool.length > 1);
-        sim.set('ex', pick); sim.state.hidden = true; sim.message('Dibuja la estructura de Lewis, cuenta los dominios y predice la forma y la polaridad. Luego presiona Mostrar la respuesta.');
+        sim.set('ex', pick); sim.setControl('b', { max: 6 }); sim.set('b', EX[pick].o.length); sim.set('lp', EX[pick].lp); sim.state.last = pick; sim.state.hidden = true; sim.message('Dibuja la estructura de Lewis, cuenta los dominios y predice la forma y la polaridad. Luego presiona Mostrar la respuesta.');
       } },
       { type: 'button', label: 'Mostrar la respuesta', onClick: function (sim) { sim.state.hidden = false; sim.message(''); } }
     ],
@@ -1315,11 +1335,15 @@ SimKit.altLang = {"href": "../molecular-shapes.html", "label": "English", "lang"
       ]
     },
 
-    init: function (sim) { var st = sim.state; st.yaw = 0.6; st.pitch = 0.35; st.hidden = false; st.drag = null; },
+    init: function (sim) { var st = sim.state; st.yaw = 0.6; st.pitch = 0.35; st.hidden = false; st.drag = null; st.last = sim.get('ex'); },
     onControl: function (sim, id) {
       if (id === 'b' || id === 'lp') sim.set('ex', 'own');
       if (id === 'ex' || id === 'level' || id === 'b' || id === 'lp') { sim.state.hidden = false; sim.message(''); }
-      var e = EX[sim.get('ex')];
+      var e = EX[sim.get('ex')], st = sim.state;
+      if (id === 'ex' && e && e.adv && sim.get('level') !== 'adv') {       // keep the model that was there
+        sim.set('ex', st.last || 'h2o'); sim.message(e.f + ' (' + e.n + ') tiene más de cuatro dominios de electrones. Cambia Nivel a “Hasta 6 dominios de electrones” para verla.'); return;
+      }
+      st.last = sim.get('ex');
       if (id === 'ex' && e && (!e.adv || sim.get('level') === 'adv')) { sim.setControl('b', { max: 6 }); sim.set('b', e.o.length); sim.set('lp', e.lp); }
       if (e && e.adv && sim.get('level') !== 'adv') sim.message('Esa tiene más de cuatro dominios de electrones. Cambia el nivel para verla.');
     },
@@ -1376,8 +1400,8 @@ SimKit.altLang = {"href": "../molecular-shapes.html", "label": "English", "lang"
             ctx.strokeStyle = C.blue; ctx.lineWidth = 2; ctx.beginPath();
             for (n = 0; n <= 16; n++) { var t = n / 16, s0 = Math.sin((1 - t) * ang) / Math.sin(ang), s1 = Math.sin(t * ang) / Math.sin(ang), q = rot([a[0] * s0 + bb[0] * s1, a[1] * s0 + bb[1] * s1, a[2] * s0 + bb[2] * s1], st.yaw, st.pitch);
               if (n) ctx.lineTo(cx + q[0] * L * 0.42, cy - q[1] * L * 0.42); else ctx.moveTo(cx + q[0] * L * 0.42, cy - q[1] * L * 0.42);
-              if (n === 8) { st.lab = [cx + q[0] * L * 0.6, cy - q[1] * L * 0.6]; } }
-            ctx.stroke(); D.text(ctx, Math.round(ang * 180 / Math.PI * 10) / 10 + '°', st.lab[0], st.lab[1] + 5, { size: 14, bold: true, align: 'center', color: C.blue });
+              if (n === 8) { st.lab = [cx + q[0] * L * 0.42, cy - q[1] * L * 0.42]; } }
+            ctx.stroke(); var out = Math.hypot(st.lab[0] - cx, st.lab[1] - cy) || 1, lx = cx + (st.lab[0] - cx) / out * (rc + 62), ly = cy + (st.lab[1] - cy) / out * (rc + 26); D.text(ctx, 'ideal ' + Math.round(ang * 180 / Math.PI * 10) / 10 + '°', lx, ly + 5, { size: 14, bold: true, align: 'center', color: C.blue });
           }
         }
         D.text(ctx, 'Arrastra para girar el modelo', cx, 486, { size: 13, align: 'center', color: '#51606f' });
@@ -1389,7 +1413,7 @@ SimKit.altLang = {"href": "../molecular-shapes.html", "label": "English", "lang"
       line('Dominios de electrones en el átomo central', total + '  (' + b + ' de enlace, ' + m.lp + ' par' + (m.lp === 1 ? ' libre' : 'es libres') + ')', 100);
       line('Geometría de dominios de electrones', EDG[total] || '', 152);
       line('Forma molecular', sh[0], 204, true);
-      line('Ángulo de enlace ideal', sh[1], 256);
+      line('Ángulo de enlace predicho', sh[1], 256);
       if (m.example) line('Ángulo de enlace medido', m.ang, 308);
       line('¿Molécula polar?', (m.polar ? 'Sí: los dipolos no se cancelan' : 'No: los dipolos se cancelan'), m.example ? 360 : 308);
       if (!hid && m.note) { var words = m.note.split(' '), ln = '', yy = 424; ctx.font = '13px ' + (SimKit._font || 'sans-serif'); words.forEach(function (w) { if (ctx.measureText(ln + w).width > 250) { D.text(ctx, ln, px, yy, { size: 13, color: '#51606f' }); yy += 17; ln = ''; } ln += w + ' '; }); D.text(ctx, ln, px, yy, { size: 13, color: '#51606f' }); }

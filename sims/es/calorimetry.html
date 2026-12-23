@@ -57,8 +57,10 @@ body.sk-big{font-size:1.2rem}
 .sk-btnrow{display:flex;flex-wrap:wrap;gap:8px}
 .sk-readouts{display:grid;grid-template-columns:repeat(auto-fit,minmax(125px,1fr));gap:8px}
 .sk-ro{border:1px solid var(--sk-line);border-left:4px solid var(--sk-line);border-radius:8px;padding:6px 8px;background:#fafbfc;min-width:0}
-.sk-ro .sk-rl{font-size:.875rem;color:var(--sk-soft);line-height:1.3}
+.sk-ro .sk-rl{overflow-wrap:anywhere;font-size:.875rem;color:var(--sk-soft);line-height:1.3}
 .sk-ro .sk-rv{font-size:1.35em;font-weight:700;font-variant-numeric:tabular-nums;line-height:1.15}
+:lang(es) .sk-ro .sk-rl{hyphens:auto}
+.sk-ro .sk-rv.sk-long,.sk-ro .sk-rv .sk-long{font-size:1.08rem;white-space:nowrap}
 .sk-ro .sk-ru{font-size:.875rem;font-weight:600;color:var(--sk-soft);margin-left:4px;display:inline-block}
 .sk-msg{margin-top:8px;color:#9a4a08;font-weight:600;min-height:1.4em}
 .sk-graphs{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:14px}
@@ -720,14 +722,15 @@ button:focus-visible,input:focus-visible,select:focus-visible,summary:focus-visi
     stageCard.appendChild(canvas); left.appendChild(stageCard);
     var bar = el('div', 'sk-transport'); stageCard.appendChild(bar);
     var TIME_WORD = 'Tiempo ';
-    var bPlay = el('button', 'sk-btn sk-primary', 'Pausa'), bStep = el('button', 'sk-btn', 'Paso'), bReset = el('button', 'sk-btn', 'Reiniciar');
-    bPlay.type = bStep.type = bReset.type = 'button';
+    var bPlay = el('button', 'sk-btn sk-primary', 'Pausa'), bStep = el('button', 'sk-btn', 'Paso'), bReset = el('button', 'sk-btn', 'Reiniciar'), bAgain = el('button', 'sk-btn', 'Nueva corrida');
+    bPlay.type = bStep.type = bReset.type = bAgain.type = 'button';
+    bAgain.title = 'Empieza el experimento otra vez con los mismos ajustes'; bReset.title = 'Regresa todos los ajustes a como estaban al abrir la página y oculta las respuestas. Tu tabla de datos y tu bitácora de laboratorio se quedan.';
     var spLab = el('label', '', 'Velocidad '), spSel = el('select');
     (def.speeds || [0.25, 0.5, 1, 2, 4]).forEach(function (s) { var o = el('option', '', s + '×'); o.value = s; if (s === 1) o.selected = true; spSel.appendChild(o); });
     spSel.className = 'sk-sel';
     spLab.appendChild(spSel);
     var clock = el('span', 'sk-clock', '');
-    bar.appendChild(bPlay); bar.appendChild(bStep); bar.appendChild(bReset); bar.appendChild(spLab); bar.appendChild(clock);
+    bar.appendChild(bPlay); bar.appendChild(bStep); if (def.runAgain) bar.appendChild(bAgain); bar.appendChild(bReset); bar.appendChild(spLab); bar.appendChild(clock);
     var bCopyCalc = el('button', 'sk-btn sk-copycalc', 'Copiar cálculos'); bCopyCalc.type = 'button';
     bCopyCalc.title = 'Copia como texto simple los pasos resueltos y las etiquetas de la imagen, los ajustes, las mediciones, la tabla de datos y la bitácora de laboratorio';
     if (def.copyButton !== false) bar.appendChild(bCopyCalc);
@@ -832,13 +835,13 @@ button:focus-visible,input:focus-visible,select:focus-visible,summary:focus-visi
       if (c.type === 'toggle') return v ? 'sí' : 'no';
       return fmtCtl(c, v);
     }
-    function beginChange(id) { if (!base[id]) base[id] = { v: sim.values[id], ro: roSnap() }; }
+    function beginChange(id) { if (!base[id]) { sim._cut = false; } if (!base[id]) base[id] = { v: sim.values[id], ro: roSnap() }; }
     function endChange(id) {
       var b = base[id]; if (!b) return; delete base[id];
       var c = sim._ctl[id] && sim._ctl[id].def; if (!c) return;
       var oldW = ctlWords(c, b.v), newW = ctlWords(c, sim.values[id]);
       var head = c.type === 'toggle' ? ctlLabel(c) + ': ' + newW + '.' : (oldW === newW ? '' : ctlLabel(c) + ': ' + oldW + ' → ' + newW + '.');
-      sim._saidPending = { head: head, text: c.said ? c.said(sim, sim.values[id], b.v) : '', ro: b.ro, now: true, skip: ctlLabel(c) };
+      sim._saidPending = { head: head, text: c.said ? c.said(sim, sim.values[id], b.v) : '', ro: b.ro, now: true, skip: ctlLabel(c), fresh: def.runAgain && sim._cut };
     }
     function num(t) {
       if (typeof t !== 'string') return NaN;
@@ -851,14 +854,16 @@ button:focus-visible,input:focus-visible,select:focus-visible,summary:focus-visi
     function composeSaid(p) {
       var parts = []; if (p.head) parts.push(p.head); if (p.text) parts.push(p.text);
       // a new note from the sim comes first after the control sentence
-      var newMsg = sim._msgText && sim._msgText !== p.ro._msg; if (newMsg && !p.text) parts.push(sim._msgText);
+      var newMsg = sim._msgText && sim._msgText !== p.ro._msg; if (newMsg && !p.text && !(p.fresh && sim.running)) parts.push(sim._msgText);
       // Readouts that changed, worded plainly. Skipped while a process is running (the numbers move on their own then).
       var live = sim.running && def.transport !== false;
-      if (live && !p.later && !p.text && def.saidReadouts !== false) sim._saidLater = { at: Date.now() + 2000, p: { head: p.head, text: '', ro: p.ro, later: true } };
-      if (!p.text && !newMsg && (!live || p.later) && def.saidReadouts !== false) {
+      if (p.fresh && !p.text) parts.push('Empezó una corrida nueva con este ajuste.');       // never compare a finished run with one that has just begun
+      if (live && !p.fresh && !p.later && !p.text && def.saidReadouts !== false) sim._saidLater = { at: Date.now() + 2000, p: { head: p.head, text: '', ro: p.ro, later: true } };
+      if (!p.text && !newMsg && !p.fresh && (!live || p.later) && def.saidReadouts !== false) {
         var now = roSnap(), said = 0, more = 0;
         (def.readouts || []).forEach(function (rd) {
-          var k = rd.id, a = p.ro[k], z = now[k]; if (a === undefined || z === undefined || a === z || z === '—') return;
+          var k = rd.id, a = p.ro[k], z = now[k]; if (a === undefined || z === undefined || a === z || z === '—' || /^\s*\?/.test(z)) return;   // a hidden answer ("?") is never read out
+          if (/^\s*\?/.test(a)) a = '—';
           // while a process runs, only report clear changes (numbers wobble a little on their own)
           if (p.later) { var xa = num(a), xz = num(z); if (!(isFinite(xa) && isFinite(xz)) || Math.abs(xz - xa) <= 0.08 * Math.max(Math.abs(xa), Math.abs(xz))) return; }
           if (said >= 2) { more++; return; }
@@ -872,10 +877,10 @@ button:focus-visible,input:focus-visible,select:focus-visible,summary:focus-visi
       }
       if (sim.rows.length > p.ro._rows) parts.push('Se agregó la fila ' + sim.rows.length + ' a la tabla de datos.');
       // still nothing but the control sentence: quote the new words that appeared on the picture
-      if (parts.length <= (p.head ? 1 : 0) && p.ro._st && !p.later) {
+      if (parts.length <= (p.head ? 1 : 0) && p.ro._st && !p.later && !p.fresh) {
         var old = {}; p.ro._st.forEach(function (x) { old[x] = 1; });
         var fresh = (sim._stageText || []).map(function (t) { return t.s.trim(); }).filter(function (x) { return !old[x] && x.length >= 12 && /[a-z].* /i.test(x); });
-        var said2 = fresh.slice(0, 2).join(' '); if (said2.length > 170) said2 = said2.slice(0, 168) + '…';
+        var said2 = fresh.slice(0, 2).join(' · '); if (said2.length > 170) said2 = said2.slice(0, 168) + '…';
         if (said2) parts.push(said2);
       }
       var t = parts.join(' ');
@@ -1023,15 +1028,20 @@ button:focus-visible,input:focus-visible,select:focus-visible,summary:focus-visi
       blocks.sort(function (a, b) { return top(a) - top(b); });
       function lines(g) { g.sort(function (a, b) { return Math.abs(a.y - b.y) < 4 ? a.x - b.x : a.y - b.y; }); var L = [], cur = null; g.forEach(function (t) { if (cur && Math.abs(t.y - cur.y) < 4) cur.s += '   ' + t.s; else { cur = { y: t.y, s: t.s }; L.push(cur); } }); return L.map(function (l) { return l.s; }); }
       var out = blocks.map(function (g) { return lines(g).join('\n'); });
+      rest = rest.filter(function (t) { return !/^[\s\d.,+\-−×⁰¹²³⁴⁵⁶⁷⁸⁹⁻]+$/.test(t.s); });   // bare numbers beside an axis or a scale mean nothing in a pasted copy
       if (rest.length) out.push(lines(rest).join('\n'));
       return out.join('\n\n');
     }
     sim.stageText = stageText;
     function readoutText() { var L = []; for (var k in sim._ro) { var r = sim._ro[k]; if (r.box.classList.contains('sk-hide')) continue; L.push(r.label.textContent + ': ' + r.num.textContent + (r.unit.textContent ? ' ' + r.unit.textContent : '')); } return L.join('\n'); }
-    function controlText() { var L = []; (def.controls || []).forEach(function (c) { var C = sim._ctl[c.id]; if (!c.id || !C || C.box.classList.contains('sk-hide') || c.type === 'toggle') return; var v = sim.values[c.id]; if (c.type === 'select') { var o = (c.options || []).filter(function (x) { return String(x.value) === String(v); })[0]; v = o ? o.label : v; } else if (c.format) v = c.format(v, sim); else v = v + (c.unit ? ' ' + c.unit : ''); L.push(c.label + ': ' + v); }); return L.join('\n'); }
+    function controlText() { var L = []; (def.controls || []).forEach(function (c) { var C = sim._ctl[c.id]; if (!c.id || !C || C.box.classList.contains('sk-hide') || c.type === 'toggle' || c.type === 'button' || c.type === 'heading') return; var v = sim.values[c.id]; if (c.type === 'select') { var so = C.input.options[C.input.selectedIndex]; v = so ? so.textContent : v; } else if (c.format) v = c.format(v, sim); else v = v + (c.unit ? ' ' + c.unit : ''); if (v !== undefined) L.push(ctlLabel(c) + ': ' + v); });
+      var on = (def.controls || []).filter(function (c) { return c.type === 'toggle' && c.id && sim.values[c.id] && !sim._ctl[c.id].box.classList.contains('sk-hide'); }).map(ctlLabel);
+      if (on.length) L.push('Activado: ' + on.join('; '));   // a grader can see that worked steps or answers were showing
+      return L.join('\n'); }
     bCopyCalc.addEventListener('click', function () {
       sim.render();
-      var parts = [(def.title || 'Simulación') + '   (' + new Date().toLocaleString() + ')'];
+      var parts = [(def.title || 'Simulación') + '   (' + new Date().toLocaleString() + ')', 'Nombre:\nMi respuesta:'];
+      if (def.copyExtra) { var cx = def.copyExtra(sim); if (cx) parts.push(cx); }
       var ct = controlText(); if (ct) parts.push('Ajustes\n' + ct);
       var rt = readoutText(); if (rt) parts.push('Mediciones\n' + rt);
       var st = stageText(); if (st) parts.push('En la imagen (pasos resueltos y etiquetas)\n' + st);
@@ -1054,7 +1064,7 @@ button:focus-visible,input:focus-visible,select:focus-visible,summary:focus-visi
     sim.readout = function (id, value, digits) {
       var r = sim._ro[id]; if (!r) return;
       var s = typeof value === 'string' ? value : (r.def.fixed !== undefined ? SimKit.fixed(value, r.def.fixed) : SimKit.fmt(value, digits || r.def.sig || 3));
-      if (s !== r.last) { r.num.textContent = s; r.last = s; }
+      if (s !== r.last) { r.num.textContent = s; r.last = s; r.num.classList.toggle('sk-long', s.length > 8 && s.indexOf('×') > 0); }
     };
     sim.readoutLabel = function (id, label, unit) { var r = sim._ro[id]; if (!r) return; if (label !== undefined) r.label.textContent = label; if (unit !== undefined) r.unit.textContent = unit; };
     sim.showReadout = function (id, on) { var r = sim._ro[id]; if (r) r.box.classList.toggle('sk-hide', !on); };
@@ -1084,6 +1094,7 @@ button:focus-visible,input:focus-visible,select:focus-visible,summary:focus-visi
     sim.play = function () { sim.running = true; transportLook(); };
     sim.reset = function (keepControls) {
       if (!keepControls) (def.controls || []).forEach(function (c) { if (c.id && c.value !== undefined) sim.set(c.id, c.value); });
+      if (sim.t > 0) sim._cut = true;       // a run was under way
       sim.t = 0; sim.state = {}; sim.message('');
       for (var k in sim._graphs) sim._graphs[k].clear();
       if (def.init) def.init(sim);
@@ -1092,7 +1103,16 @@ button:focus-visible,input:focus-visible,select:focus-visible,summary:focus-visi
 
     bPlay.addEventListener('click', function () { if (sim.running) { sim.pause(); saidEl.textContent = 'En pausa' + (clock.textContent ? ' en ' + clock.textContent.replace(TIME_WORD, '') : '') + '. Paso avanza un poco a la vez.'; } else { sim.play(); saidEl.textContent = 'En marcha.'; } saidAt = Date.now(); });
     bStep.addEventListener('click', function () { sim.pause(); advance(def.stepSize || 10); sim._redraw = true; sim._afterStep = true; });
-    bReset.addEventListener('click', function () { sim.newTrial(); sim.reset(!!def.resetKeepsControls); if (def.autoplay !== false) sim.play(); else if (def.transport !== false) sim.pause(); saidEl.textContent = 'Reiniciar: de vuelta al inicio.'; });
+    function startOver(keep) {
+      sim.newTrial(); sim.reset(keep);
+      if (!keep && def.onReset) def.onReset(sim);
+      if (def.autoplay !== false) sim.play(); else if (def.transport !== false) sim.pause();
+      sim._saidPending = null;
+      saidEl.textContent = keep ? 'Corrida nueva, mismos ajustes.' : 'Reiniciar: todos los ajustes están como al abrir la página.' + (sim.rows.length ? ' Tu tabla de datos sigue aquí. Presiona Borrar para vaciarla.' : '');
+      saidAt = Date.now();
+    }
+    bReset.addEventListener('click', function () { startOver(false); });
+    bAgain.addEventListener('click', function () { startOver(true); });
     spSel.addEventListener('change', function () { sim.speed = Number(spSel.value); });
 
     // pointer input on the stage, in stage units
@@ -1202,10 +1222,20 @@ SimKit.altLang = {"href": "../calorimetry.html", "label": "English", "lang": "en
   // Molar enthalpies of combustion in kJ/mol at 25 C (measured), liquid water as product.
   var FUELS = { meoh: { n: 'metanol', f: 'CH₃OH', M: 32.04, dH: -726 }, etoh: { n: 'etanol', f: 'C₂H₅OH', M: 46.07, dH: -1367 }, proh: { n: '1-propanol', f: 'C₃H₇OH', M: 60.10, dH: -2021 }, wax: { n: 'cera de vela', f: 'C₂₅H₅₂', M: 352.7, dH: -14800 } };
   var DHN = -55.8; // kJ per mol of water formed, strong acid + strong base
+  // Unknown metals. Zinc is left out: its specific heat (0.388) is too close to copper's (0.385) to tell apart.
+  var POOL = ['al', 'fe', 'cu', 'ag', 'pb'];
+  function unknownKey() { return SimKit.once('calMetal', function () { return POOL[Math.floor(Math.random() * POOL.length)]; }); }   // one unknown, kept through Reset until New unknown metal
+  function check(sim) {
+    var a = sim.get('ans'), k = unknownKey();
+    if (!a) { sim.message('Primero elige un metal.'); return; }
+    if (!sim.state.done && !sim.rows.length) { sim.message('Primero haz el experimento y luego decide.'); return; }
+    var right = a === k; sim.log('Respuesta revisada: ' + METALS[a].n + ', ' + (right ? 'correcta' : 'incorrecta') + '.', 'info');
+    sim.message(right ? 'Correcto. Es ' + METALS[k].n + ', ' + METALS[k].c.toFixed(3) + ' J/g·°C.' : 'Todavía no. Revisa tu ΔT del metal y del agua, y luego divide otra vez.');
+  }
   function f1(x) { return x.toFixed(1); } function f2(x) { return x.toFixed(2); } function sg(x, n) { return SimKit.fmt(x, n || 3); }
   function setup(sim) {
     var st = sim.state, mode = sim.get('mode'), r = {};
-    if (mode === 'metal') { var k = sim.get('metal'), c = k === 'x' ? st.xc : METALS[k].c, mm = sim.get('mm'), Tm = sim.get('Tm'), mw = sim.get('mw'), Tw = sim.get('Tw');
+    if (mode === 'metal') { var k = sim.get('metal'), c = METALS[k === 'x' ? unknownKey() : k].c, mm = sim.get('mm'), Tm = sim.get('Tm'), mw = sim.get('mw'), Tw = sim.get('Tw');
       r = { c: c, mm: mm, Tm: Tm, mw: mw, Ti: Tw, Tf: (mm * c * Tm + mw * CW * Tw) / (mm * c + mw * CW), msol: mw }; }
     else if (mode === 'salt') { var s = SALTS[sim.get('salt')], ms = sim.get('ms'), mw2 = sim.get('mw'), n = ms / s.M, Ti = sim.get('Tw');
       r = { s: s, ms: ms, mw: mw2, n: n, Ti: Ti, msol: mw2 + ms, Tf: Ti - n * s.dH * 1000 / ((mw2 + ms) * CW) }; }
@@ -1215,9 +1245,10 @@ SimKit.altLang = {"href": "../calorimetry.html", "label": "English", "lang": "en
       r = { fu: fu, mf: mf, n: nf, mw: mw3, Ti: Ti3, msol: mw3, Tf: Math.min(Tf3, 99), boil: Tf3 > 99 }; }
     else { var V = sim.get('V'), M = sim.get('M'), n2 = V * M / 1000, Ti2 = sim.get('Tw');
       r = { V: V, M: M, n: n2, Ti: Ti2, msol: 2 * V, Tf: Ti2 - n2 * DHN * 1000 / (2 * V * CW) }; }
+    r.Tf = Math.round(r.Tf * 100) / 100;   // the probe reads to 0.01 °C, and every worked step below starts from that reading
     st.r = r; st.T = r.Ti; st.Tm = r.Tm; st.t = 0; st.run = false; st.done = false;
     var g = sim.graph('T'); g.set('w', [[0, r.Ti]]); g.set('m', r.Tm !== undefined ? [[0, r.Tm]] : []); g.setSeries('m', { label: mode === 'mix' ? 'Agua caliente' : 'Metal' }); g.setSeries('w', { label: mode === 'mix' ? 'Agua fría' : (mode === 'metal' || mode === 'comb' ? 'Agua' : 'Solución') });
-    ['metal', 'mm', 'Tm'].forEach(function (id) { sim.show(id, mode === 'metal'); }); ['mh', 'Th'].forEach(function (id) { sim.show(id, mode === 'mix'); }); ['fuel', 'mf', 'eff'].forEach(function (id) { sim.show(id, mode === 'comb'); }); ['salt', 'ms'].forEach(function (id) { sim.show(id, mode === 'salt'); }); ['V', 'M'].forEach(function (id) { sim.show(id, mode === 'neut'); }); sim.show('mw', mode !== 'neut');
+    ['metal', 'mm', 'Tm'].forEach(function (id) { sim.show(id, mode === 'metal'); }); ['mh', 'Th'].forEach(function (id) { sim.show(id, mode === 'mix'); }); ['fuel', 'mf', 'eff'].forEach(function (id) { sim.show(id, mode === 'comb'); }); ['salt', 'ms'].forEach(function (id) { sim.show(id, mode === 'salt'); }); ['V', 'M'].forEach(function (id) { sim.show(id, mode === 'neut'); }); sim.show('mw', mode !== 'neut'); ['ans', 'check'].forEach(function (id) { sim.show(id, mode === 'metal' && sim.get('metal') === 'x'); });
     sim.message(r.boil ? 'Esa cantidad de combustible haría hervir el agua. Quema menos combustible o usa más agua.' : mode === 'mix' ? 'Presiona Iniciar para verter el agua caliente en el agua fría.' : mode === 'comb' ? 'Presiona Iniciar para encender el mechero bajo la lata de agua.' : mode === 'metal' ? 'Presiona Iniciar para dejar caer el metal caliente en el agua.' : (mode === 'salt' ? 'Presiona Iniciar para agregar el sólido y agitar.' : 'Presiona Iniciar para verter juntos el ácido y la base.'));
   }
 
@@ -1225,7 +1256,7 @@ SimKit.altLang = {"href": "../calorimetry.html", "label": "English", "lang": "en
     title: 'Calorimetría',
     tagline: 'El calor que pierde un objeto lo gana otro.',
     tryFirst: [{ label: 'Dejar caer el metal caliente', press: 'Iniciar' }],
-    dt: 1 / 60, transport: false, clock: false, autoplay: true, resetKeepsControls: true,
+    dt: 1 / 60, transport: false, clock: false, autoplay: true, runAgain: true,
     controls: [
       { id: 'mode', type: 'select', label: 'Experimento', value: 'metal', options: [{ value: 'metal', label: 'Calor específico de un metal (metal caliente en agua)' }, { value: 'salt', label: 'Calor de disolución (un sólido que se disuelve)' }, { value: 'neut', label: 'Calor de neutralización (HCl + NaOH)' }, { value: 'comb', label: 'Calor de combustión (mechero bajo una lata de agua)' }, { value: 'mix', label: 'Mezclar agua caliente y fría' }] },
       { id: 'metal', type: 'select', label: 'Metal', value: 'cu', options: Object.keys(METALS).map(function (k) { return { value: k, label: METALS[k].n }; }) },
@@ -1244,16 +1275,18 @@ SimKit.altLang = {"href": "../calorimetry.html", "label": "English", "lang": "en
       { more: true, id: 'Tw', type: 'slider', label: 'Temperatura inicial del agua o de las soluciones', min: 10, max: 30, step: 0.5, value: 22, unit: '°C' },
       { id: 'steps', type: 'toggle', label: 'Mostrar los pasos resueltos', value: true, hint: 'Desactívalo para practicar. Registra los datos y haz tú los cálculos.' },
       { type: 'button', label: 'Iniciar', primary: true, onClick: function (sim) { if (!sim.state.run && !sim.state.done) { sim.state.run = true; sim.message(''); } } },
-      { type: 'button', label: 'Nuevo metal desconocido', onClick: function (sim) { var ks = ['al', 'fe', 'cu', 'zn', 'ag', 'pb']; sim.state.xc = METALS[ks[Math.floor(Math.random() * 6)]].c; sim.set('mode', 'metal'); sim.set('metal', 'x'); sim.set('steps', false); setup(sim); } }
+      { type: 'button', label: 'Nuevo metal desconocido', onClick: function (sim) { var U = SimKit._session.once, old = U.calMetal; do { U.calMetal = POOL[Math.floor(Math.random() * POOL.length)]; } while (U.calMetal === old); sim.set('mode', 'metal'); sim.set('metal', 'x'); sim.set('steps', false); sim.set('ans', ''); setup(sim); } },
+      { id: 'ans', type: 'select', label: 'Mi respuesta: el metal desconocido es', value: '', options: [{ value: '', label: 'Elige un metal' }].concat(POOL.map(function (k) { return { value: k, label: METALS[k].n + '   ' + METALS[k].c.toFixed(3) + ' J/g·°C' }; })) },
+      { id: 'check', type: 'button', label: 'Revisar mi respuesta', onClick: check }
     ],
     readouts: [
-      { id: 'Ti', label: 'Agua o solución, inicio', unit: '°C', fixed: 1 }, { id: 'T', label: 'Termómetro ahora', unit: '°C', fixed: 1 }, { id: 'dT', label: 'ΔT hasta ahora (ahora − inicio)', unit: '°C', fixed: 1 }
+      { id: 'Ti', label: 'Agua o solución, inicio', unit: '°C', fixed: 2 }, { id: 'T', label: 'Termómetro ahora', unit: '°C', fixed: 2 }, { id: 'dT', label: 'ΔT hasta ahora (ahora − inicio)', unit: '°C', fixed: 2 }
     ],
     graphs: [{ id: 'T', title: 'Temperatura contra tiempo', xLabel: 'Tiempo (s)', yLabel: 'Temperatura (°C)', zeroY: false, xMaxAtLeast: 30, height: 200,
       series: [{ id: 'w', label: 'Agua o solución', color: C.blue }, { id: 'm', label: 'Metal', color: C.red }] }],
     table: {
       title: 'Tabla de datos',
-      columns: [{ id: 'what', label: 'Experimento' }, { id: 'm', label: 'Masa del agua o de la solución', unit: 'g', fixed: 1 }, { id: 'Ti', label: 'Iniciar', unit: '°C', fixed: 1 }, { id: 'Tf', label: 'Final', unit: '°C', fixed: 1 }],
+      columns: [{ id: 'what', label: 'Experimento' }, { id: 'm', label: 'Masa del agua o de la solución', unit: 'g', fixed: 1 }, { id: 'Ti', label: 'Iniciar', unit: '°C', fixed: 2, sig: 4 }, { id: 'Tf', label: 'Final', unit: '°C', fixed: 2, sig: 4 }],
       record: function (sim) { var st = sim.state, r = st.r, mode = sim.get('mode'); if (!st.done) { sim.message('Primero deja que la temperatura se estabilice.'); return null; }
         return { what: mode === 'mix' ? r.mh + ' g de agua a ' + r.Tm + ' °C agregados' : mode === 'comb' ? f2(r.mf) + ' g ' + r.fu.n + ' quemados' : mode === 'metal' ? sg(r.mm, 3) + ' g ' + METALS[sim.get('metal')].n + ' a ' + r.Tm + ' °C' : (mode === 'salt' ? f1(r.ms) + ' g ' + r.s.f : r.V + ' mL + ' + r.V + ' mL de ' + f1(r.M) + ' M'), m: r.msol, Ti: r.Ti, Tf: r.Tf }; }
     },
@@ -1285,13 +1318,13 @@ SimKit.altLang = {"href": "../calorimetry.html", "label": "English", "lang": "en
       ]
     },
 
-    init: function (sim) { var st = sim.state; if (!st.xc) st.xc = METALS[['al', 'fe', 'zn', 'ag', 'pb'][Math.floor(Math.random() * 5)]].c; setup(sim); },
-    onControl: function (sim, id) { if (id !== 'steps') setup(sim); },
+    init: function (sim) { setup(sim); },
+    onControl: function (sim, id) { if (id === 'metal') sim.set('ans', ''); if (id !== 'steps' && id !== 'ans') setup(sim); },
     step: function (sim, dt) {
       var st = sim.state, r = st.r; if (!st.run) return; st.t += dt;
       var k = 1 - Math.exp(-st.t / 4.5); st.T = r.Ti + (r.Tf - r.Ti) * k; if (r.Tm !== undefined) st.Tm = r.Tm + (r.Tf - r.Tm) * (1 - Math.exp(-st.t / 3.2));
       if (Math.floor(st.t * 5) !== Math.floor((st.t - dt) * 5)) { sim.graph('T').add('w', st.t, st.T); if (r.Tm !== undefined) sim.graph('T').add('m', st.t, st.Tm); }
-      if (st.t > 30) { st.run = false; st.done = true; st.T = r.Tf; st.Tm = r.Tf; sim.message('La temperatura se estabilizó en ' + f1(r.Tf) + ' °C.'); }
+      if (st.t > 30) { st.run = false; st.done = true; st.T = r.Tf; st.Tm = r.Tf; sim.message('La temperatura se estabilizó en ' + f2(r.Tf) + ' °C.'); }
     },
     update: function (sim) { var st = sim.state; sim.readout('Ti', st.r.Ti); sim.readout('T', st.T); sim.readout('dT', st.T - st.r.Ti); },
 
@@ -1308,7 +1341,7 @@ SimKit.altLang = {"href": "../calorimetry.html", "label": "English", "lang": "en
       if (mode === 'metal') { var side = 26 + Math.sqrt(r.mm) * 3.2, my = started ? bot - 10 - side : top - side - 40 + Math.min(0, 0), mk = METALS[sim.get('metal')];
         if (started && st.t < 0.5) my = (top - side - 40) + (bot - 10 - side - (top - side - 40)) * (st.t / 0.5);
         ctx.fillStyle = mk.col; ctx.fillRect(cx + 40, my, side, side); ctx.strokeStyle = '#51606f'; ctx.lineWidth = 1; ctx.strokeRect(cx + 40, my, side, side);
-        D.text(ctx, f1(st.Tm) + ' °C', cx + 40 + side / 2, my + side / 2 + 5, { size: 12.5, bold: true, align: 'center' }); if (!started) D.text(ctx, mk.n, cx + 40 + side / 2, my - 8, { size: 12.5, align: 'center' }); }
+        D.text(ctx, f2(st.Tm) + ' °C', cx + 40 + side / 2, my + side / 2 + 5, { size: 12.5, bold: true, align: 'center' }); if (!started) D.text(ctx, mk.n, cx + 40 + side / 2, my - 8, { size: 12.5, align: 'center' }); }
       else if (mode === 'salt' && !started) { ctx.fillStyle = '#f4f4f4'; ctx.strokeStyle = '#7b8794'; ctx.beginPath(); ctx.moveTo(cx + 40, top - 40); ctx.lineTo(cx + 70, top - 70 - r.ms); ctx.lineTo(cx + 100, top - 40); ctx.closePath(); ctx.fill(); ctx.stroke(); D.text(ctx, f1(r.ms) + ' g ' + r.s.f, cx + 70, top - 24, { size: 12.5, align: 'center' }); }
       else if (mode === 'mix' && !started) { D.text(ctx, r.mh + ' g de agua caliente a ' + r.Tm + ' °C', cx + cw / 2, top - 24, { size: 12.5, align: 'center', color: C.red }); }
       else if (mode === 'comb') { D.text(ctx, started ? f2(r.mf) + ' g de ' + r.fu.n + ' quemados' : 'mechero con ' + r.fu.n, cx + 78, top - 24, { size: 12.5, align: 'center' }); if (st.run && st.t < 20) { ctx.fillStyle = C.orange; ctx.beginPath(); ctx.moveTo(cx + cw / 2 - 12, 492); ctx.quadraticCurveTo(cx + cw / 2 + (Math.sin(st.t * 20) * 4), 440, cx + cw / 2 + 12, 492); ctx.closePath(); ctx.fill(); } }
@@ -1316,7 +1349,7 @@ SimKit.altLang = {"href": "../calorimetry.html", "label": "English", "lang": "en
       // thermometer
       var tx = cx + 170, t0 = 80, t1 = bot - 30; ctx.fillStyle = '#ffffff'; ctx.strokeStyle = '#51606f'; ctx.lineWidth = 1.5; D.roundRect(ctx, tx - 6, t0, 12, t1 - t0, 6); ctx.fill(); ctx.stroke();
       var ty = t1 - 14 - (st.T - 0) / 110 * (t1 - t0 - 30); ctx.fillStyle = C.red; ctx.fillRect(tx - 2.5, ty, 5, t1 - 8 - ty); ctx.beginPath(); ctx.arc(tx, t1 - 6, 8, 0, 6.3); ctx.fill();
-      D.text(ctx, f1(st.T) + ' °C', tx + 14, Math.min(ty + 4, lvl - 8), { size: 15, bold: true });
+      D.text(ctx, f2(st.T) + ' °C', tx + 14, Math.min(ty + 4, lvl - 8), { size: 15, bold: true });
       // heat arrow and labels
       if (started && Math.abs(r.Tf - r.Ti) > 0.05) { var up = r.Tf > r.Ti; D.text(ctx, mode === 'metal' ? 'calor: metal → agua' : mode === 'mix' ? 'calor: agua caliente → agua fría' : mode === 'comb' ? 'calor: combustible que se quema → agua' : (up ? 'calor: reacción → solución' : 'calor: solución → reacción'), cx + cw / 2, 40, { size: 13.5, bold: true, align: 'center', color: up ? C.red : C.blue });
         if (mode === 'salt' || mode === 'neut') D.text(ctx, up ? 'exotérmica: la solución se calienta' : 'endotérmica: la solución se enfría', cx + cw / 2, 58, { size: 12.5, align: 'center', color: '#51606f' }); }
@@ -1327,7 +1360,8 @@ SimKit.altLang = {"href": "../calorimetry.html", "label": "English", "lang": "en
         line('1. Registra la masa y las temperaturas inicial y final.'); line('2. Calcula ΔT = final − inicial para el agua o la solución.'); line('3. q = m c ΔT para el agua o la solución  (c = 4.184 J/g·°C).');
         if (mode === 'mix') { line('4. Haz lo mismo para el agua caliente. Compara los dos valores de q.'); line('5. Predice: T final = (m₁T₁ + m₂T₂) ÷ (m₁ + m₂).'); }
         else if (mode === 'comb') { line('4. q(combustión) = −q(agua).'); line('5. Moles de combustible = masa quemada ÷ masa molar (' + f2(r.fu.M) + ' g/mol).'); line('6. ΔH = q(combustión) ÷ moles, en kJ/mol.'); line('7. Porcentaje de error respecto al valor aceptado de ' + r.fu.dH + ' kJ/mol.'); }
-        else if (mode === 'metal') { line('4. q(metal) = −q(agua).'); line('5. c(metal) = q(metal) ÷ (masa × ΔT del metal).'); }
+        else if (mode === 'metal') { line('4. q(metal) = −q(agua).'); line('5. c(metal) = q(metal) ÷ (masa × ΔT del metal).');
+          if (sim.get('metal') === 'x') { line('Calores específicos para comparar (J/g·°C)', { gap: 34, bold: true, size: 13.5 }); POOL.forEach(function (k) { line(METALS[k].n + '   ' + METALS[k].c.toFixed(3), { gap: 19, size: 13 }); }); line('Luego elige tu respuesta y presiona Revisar mi respuesta.', { gap: 28, size: 13 }); } }
         else { line('4. q(reacción) = −q(solución).'); line('5. Moles que reaccionaron' + (mode === 'salt' ? ' = masa ÷ masa molar (' + f2(r.s.M) + ' g/mol).' : ' = M × L del ácido.')); line('6. ΔH = q(reacción) ÷ moles, en kJ/mol.'); }
         line('Usa la masa de todo lo que cambió de temperatura.', { gap: 34, size: 13, color: '#51606f' });
         return;
@@ -1335,16 +1369,16 @@ SimKit.altLang = {"href": "../calorimetry.html", "label": "English", "lang": "en
       if (!st.done) { line('Inicia la corrida y espera a que la temperatura se estabilice.', { color: '#51606f' }); line('Aquí aparecerán los pasos con tus números.', { color: '#51606f' }); return; }
       var dT = r.Tf - r.Ti, q = r.msol * CW * dT, wn = mode === 'metal' || mode === 'comb' ? 'agua' : (mode === 'mix' ? 'agua fría' : 'solución');
       line((mode === 'mix' ? 'El ' : 'Entorno: ') + wn + '   (donde está metido el termómetro)', { bold: true, size: 13.5 });
-      line('ΔT = ' + f1(r.Tf) + ' − ' + f1(r.Ti) + ' = ' + (dT >= 0 ? '+' : '−') + f1(Math.abs(dT)) + ' °C');
-      line('q = m c ΔT = (' + f1(r.msol) + ' g)(4.184 J/g·°C)(' + (dT < 0 ? '−' : '') + f1(Math.abs(dT)) + ' °C)');
+      line('ΔT = ' + f2(r.Tf) + ' − ' + f2(r.Ti) + ' = ' + (dT >= 0 ? '+' : '−') + f2(Math.abs(dT)) + ' °C');
+      line('q = m c ΔT = (' + f1(r.msol) + ' g)(4.184 J/g·°C)(' + (dT < 0 ? '−' : '') + f2(Math.abs(dT)) + ' °C)');
       line('q(' + wn + ') = ' + (q < 0 ? '−' : '+') + sg(Math.abs(q), 3) + ' J', { bold: true, color: C.blue });
       if (mode === 'salt' || mode === 'neut') line('masa usada: ' + (mode === 'salt' ? f1(r.mw) + ' g de agua + ' + f1(r.ms) + ' g de sólido' : r.V + ' mL + ' + r.V + ' mL a 1.00 g/mL'), { size: 12.5, color: '#51606f', gap: 20 });
       if (mode === 'mix') {
         var qh = r.mh * CW * (r.Tf - r.Tm);
-        line('El agua caliente', { bold: true, size: 13.5, gap: 36 }); line('\u0394T = ' + f1(r.Tf) + ' \u2212 ' + f1(r.Tm) + ' = \u2212' + f1(r.Tm - r.Tf) + ' \u00B0C');
-        line('q = (' + f1(r.mh) + ' g)(4.184 J/g\u00B7\u00B0C)(\u2212' + f1(r.Tm - r.Tf) + ' \u00B0C)'); line('q(agua caliente) = −' + sg(-qh, 3) + ' J', { bold: true, color: C.red });
+        line('El agua caliente', { bold: true, size: 13.5, gap: 36 }); line('\u0394T = ' + f2(r.Tf) + ' \u2212 ' + f2(r.Tm) + ' = \u2212' + f2(r.Tm - r.Tf) + ' \u00B0C');
+        line('q = (' + f1(r.mh) + ' g)(4.184 J/g\u00B7\u00B0C)(\u2212' + f2(r.Tm - r.Tf) + ' \u00B0C)'); line('q(agua caliente) = −' + sg(-qh, 3) + ' J', { bold: true, color: C.red });
         line('Calor perdido por el agua caliente = calor ganado por el agua fría.', { size: 12.5, color: '#51606f', gap: 34 });
-        line('T final = (' + r.mh + ' \u00D7 ' + r.Tm + ' + ' + r.mw + ' \u00D7 ' + f1(r.Ti) + ') \u00F7 (' + r.mh + ' + ' + r.mw + ') = ' + f1(r.Tf) + ' \u00B0C', { size: 13, gap: 22 });
+        line('T final = (' + r.mh + ' \u00D7 ' + r.Tm + ' + ' + r.mw + ' \u00D7 ' + f1(r.Ti) + ') \u00F7 (' + r.mh + ' + ' + r.mw + ') = ' + f2(r.Tf) + ' \u00B0C', { size: 13, gap: 22 });
       } else if (mode === 'comb') {
         var qc = -q, dHc = qc / 1000 / r.n, err = (dHc - r.fu.dH) / r.fu.dH * 100;
         line('Sistema: el combustible que se quema, ' + r.fu.n, { bold: true, size: 13.5, gap: 36 }); line('q(combustión) = −q(agua) = −' + sg(q, 3) + ' J', { bold: true, color: C.red });
@@ -1354,9 +1388,9 @@ SimKit.altLang = {"href": "../calorimetry.html", "label": "English", "lang": "en
         line(Math.abs(err) > 1 ? 'El valor medido es demasiado pequeño porque el calor escapó' : 'Todo el calor llegó al agua en esta corrida.', { size: 12.5, color: '#51606f', gap: 30 }); if (Math.abs(err) > 1) line('al aire y a la lata en lugar de calentar el agua.', { size: 12.5, color: '#51606f', gap: 18 });
       } else if (mode === 'metal') {
         line('Sistema: el metal', { bold: true, size: 13.5, gap: 36 }); line('q(metal) = −q(agua) = −' + sg(q, 3) + ' J', { bold: true, color: C.red });
-        line('ΔT(metal) = ' + f1(r.Tf) + ' − ' + f1(r.Tm) + ' = −' + f1(r.Tm - r.Tf) + ' °C');
-        line('c = q ÷ (m ΔT) = −' + sg(q, 3) + ' J ÷ (' + sg(r.mm, 3) + ' g × −' + f1(r.Tm - r.Tf) + ' °C)');
-        line('c(metal) = ' + r.c.toFixed(3) + ' J/g·°C', { bold: true, color: C.red });
+        line('ΔT(metal) = ' + f2(r.Tf) + ' − ' + f2(r.Tm) + ' = −' + f2(r.Tm - r.Tf) + ' °C');
+        line('c = q ÷ (m ΔT) = −' + sg(q, 3) + ' J ÷ (' + sg(r.mm, 3) + ' g × −' + f2(r.Tm - r.Tf) + ' °C)');
+        line('c(metal) = ' + sg(q / (r.mm * (r.Tm - r.Tf)), 3) + ' J/g·°C', { bold: true, color: C.red });
         line('La temperatura del metal bajó mucho más de lo que subió la del agua,', { size: 12.5, color: '#51606f', gap: 34 }); line('porque el agua tiene un calor específico mucho mayor.', { size: 12.5, color: '#51606f', gap: 18 });
       } else {
         var qr = -q, dH = qr / 1000 / r.n;

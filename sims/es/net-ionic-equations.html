@@ -57,8 +57,10 @@ body.sk-big{font-size:1.2rem}
 .sk-btnrow{display:flex;flex-wrap:wrap;gap:8px}
 .sk-readouts{display:grid;grid-template-columns:repeat(auto-fit,minmax(125px,1fr));gap:8px}
 .sk-ro{border:1px solid var(--sk-line);border-left:4px solid var(--sk-line);border-radius:8px;padding:6px 8px;background:#fafbfc;min-width:0}
-.sk-ro .sk-rl{font-size:.875rem;color:var(--sk-soft);line-height:1.3}
+.sk-ro .sk-rl{overflow-wrap:anywhere;font-size:.875rem;color:var(--sk-soft);line-height:1.3}
 .sk-ro .sk-rv{font-size:1.35em;font-weight:700;font-variant-numeric:tabular-nums;line-height:1.15}
+:lang(es) .sk-ro .sk-rl{hyphens:auto}
+.sk-ro .sk-rv.sk-long,.sk-ro .sk-rv .sk-long{font-size:1.08rem;white-space:nowrap}
 .sk-ro .sk-ru{font-size:.875rem;font-weight:600;color:var(--sk-soft);margin-left:4px;display:inline-block}
 .sk-msg{margin-top:8px;color:#9a4a08;font-weight:600;min-height:1.4em}
 .sk-graphs{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:14px}
@@ -720,14 +722,15 @@ button:focus-visible,input:focus-visible,select:focus-visible,summary:focus-visi
     stageCard.appendChild(canvas); left.appendChild(stageCard);
     var bar = el('div', 'sk-transport'); stageCard.appendChild(bar);
     var TIME_WORD = 'Tiempo ';
-    var bPlay = el('button', 'sk-btn sk-primary', 'Pausa'), bStep = el('button', 'sk-btn', 'Paso'), bReset = el('button', 'sk-btn', 'Reiniciar');
-    bPlay.type = bStep.type = bReset.type = 'button';
+    var bPlay = el('button', 'sk-btn sk-primary', 'Pausa'), bStep = el('button', 'sk-btn', 'Paso'), bReset = el('button', 'sk-btn', 'Reiniciar'), bAgain = el('button', 'sk-btn', 'Nueva corrida');
+    bPlay.type = bStep.type = bReset.type = bAgain.type = 'button';
+    bAgain.title = 'Empieza el experimento otra vez con los mismos ajustes'; bReset.title = 'Regresa todos los ajustes a como estaban al abrir la página y oculta las respuestas. Tu tabla de datos y tu bitácora de laboratorio se quedan.';
     var spLab = el('label', '', 'Velocidad '), spSel = el('select');
     (def.speeds || [0.25, 0.5, 1, 2, 4]).forEach(function (s) { var o = el('option', '', s + '×'); o.value = s; if (s === 1) o.selected = true; spSel.appendChild(o); });
     spSel.className = 'sk-sel';
     spLab.appendChild(spSel);
     var clock = el('span', 'sk-clock', '');
-    bar.appendChild(bPlay); bar.appendChild(bStep); bar.appendChild(bReset); bar.appendChild(spLab); bar.appendChild(clock);
+    bar.appendChild(bPlay); bar.appendChild(bStep); if (def.runAgain) bar.appendChild(bAgain); bar.appendChild(bReset); bar.appendChild(spLab); bar.appendChild(clock);
     var bCopyCalc = el('button', 'sk-btn sk-copycalc', 'Copiar cálculos'); bCopyCalc.type = 'button';
     bCopyCalc.title = 'Copia como texto simple los pasos resueltos y las etiquetas de la imagen, los ajustes, las mediciones, la tabla de datos y la bitácora de laboratorio';
     if (def.copyButton !== false) bar.appendChild(bCopyCalc);
@@ -832,13 +835,13 @@ button:focus-visible,input:focus-visible,select:focus-visible,summary:focus-visi
       if (c.type === 'toggle') return v ? 'sí' : 'no';
       return fmtCtl(c, v);
     }
-    function beginChange(id) { if (!base[id]) base[id] = { v: sim.values[id], ro: roSnap() }; }
+    function beginChange(id) { if (!base[id]) { sim._cut = false; } if (!base[id]) base[id] = { v: sim.values[id], ro: roSnap() }; }
     function endChange(id) {
       var b = base[id]; if (!b) return; delete base[id];
       var c = sim._ctl[id] && sim._ctl[id].def; if (!c) return;
       var oldW = ctlWords(c, b.v), newW = ctlWords(c, sim.values[id]);
       var head = c.type === 'toggle' ? ctlLabel(c) + ': ' + newW + '.' : (oldW === newW ? '' : ctlLabel(c) + ': ' + oldW + ' → ' + newW + '.');
-      sim._saidPending = { head: head, text: c.said ? c.said(sim, sim.values[id], b.v) : '', ro: b.ro, now: true, skip: ctlLabel(c) };
+      sim._saidPending = { head: head, text: c.said ? c.said(sim, sim.values[id], b.v) : '', ro: b.ro, now: true, skip: ctlLabel(c), fresh: def.runAgain && sim._cut };
     }
     function num(t) {
       if (typeof t !== 'string') return NaN;
@@ -851,14 +854,16 @@ button:focus-visible,input:focus-visible,select:focus-visible,summary:focus-visi
     function composeSaid(p) {
       var parts = []; if (p.head) parts.push(p.head); if (p.text) parts.push(p.text);
       // a new note from the sim comes first after the control sentence
-      var newMsg = sim._msgText && sim._msgText !== p.ro._msg; if (newMsg && !p.text) parts.push(sim._msgText);
+      var newMsg = sim._msgText && sim._msgText !== p.ro._msg; if (newMsg && !p.text && !(p.fresh && sim.running)) parts.push(sim._msgText);
       // Readouts that changed, worded plainly. Skipped while a process is running (the numbers move on their own then).
       var live = sim.running && def.transport !== false;
-      if (live && !p.later && !p.text && def.saidReadouts !== false) sim._saidLater = { at: Date.now() + 2000, p: { head: p.head, text: '', ro: p.ro, later: true } };
-      if (!p.text && !newMsg && (!live || p.later) && def.saidReadouts !== false) {
+      if (p.fresh && !p.text) parts.push('Empezó una corrida nueva con este ajuste.');       // never compare a finished run with one that has just begun
+      if (live && !p.fresh && !p.later && !p.text && def.saidReadouts !== false) sim._saidLater = { at: Date.now() + 2000, p: { head: p.head, text: '', ro: p.ro, later: true } };
+      if (!p.text && !newMsg && !p.fresh && (!live || p.later) && def.saidReadouts !== false) {
         var now = roSnap(), said = 0, more = 0;
         (def.readouts || []).forEach(function (rd) {
-          var k = rd.id, a = p.ro[k], z = now[k]; if (a === undefined || z === undefined || a === z || z === '—') return;
+          var k = rd.id, a = p.ro[k], z = now[k]; if (a === undefined || z === undefined || a === z || z === '—' || /^\s*\?/.test(z)) return;   // a hidden answer ("?") is never read out
+          if (/^\s*\?/.test(a)) a = '—';
           // while a process runs, only report clear changes (numbers wobble a little on their own)
           if (p.later) { var xa = num(a), xz = num(z); if (!(isFinite(xa) && isFinite(xz)) || Math.abs(xz - xa) <= 0.08 * Math.max(Math.abs(xa), Math.abs(xz))) return; }
           if (said >= 2) { more++; return; }
@@ -872,10 +877,10 @@ button:focus-visible,input:focus-visible,select:focus-visible,summary:focus-visi
       }
       if (sim.rows.length > p.ro._rows) parts.push('Se agregó la fila ' + sim.rows.length + ' a la tabla de datos.');
       // still nothing but the control sentence: quote the new words that appeared on the picture
-      if (parts.length <= (p.head ? 1 : 0) && p.ro._st && !p.later) {
+      if (parts.length <= (p.head ? 1 : 0) && p.ro._st && !p.later && !p.fresh) {
         var old = {}; p.ro._st.forEach(function (x) { old[x] = 1; });
         var fresh = (sim._stageText || []).map(function (t) { return t.s.trim(); }).filter(function (x) { return !old[x] && x.length >= 12 && /[a-z].* /i.test(x); });
-        var said2 = fresh.slice(0, 2).join(' '); if (said2.length > 170) said2 = said2.slice(0, 168) + '…';
+        var said2 = fresh.slice(0, 2).join(' · '); if (said2.length > 170) said2 = said2.slice(0, 168) + '…';
         if (said2) parts.push(said2);
       }
       var t = parts.join(' ');
@@ -1023,15 +1028,20 @@ button:focus-visible,input:focus-visible,select:focus-visible,summary:focus-visi
       blocks.sort(function (a, b) { return top(a) - top(b); });
       function lines(g) { g.sort(function (a, b) { return Math.abs(a.y - b.y) < 4 ? a.x - b.x : a.y - b.y; }); var L = [], cur = null; g.forEach(function (t) { if (cur && Math.abs(t.y - cur.y) < 4) cur.s += '   ' + t.s; else { cur = { y: t.y, s: t.s }; L.push(cur); } }); return L.map(function (l) { return l.s; }); }
       var out = blocks.map(function (g) { return lines(g).join('\n'); });
+      rest = rest.filter(function (t) { return !/^[\s\d.,+\-−×⁰¹²³⁴⁵⁶⁷⁸⁹⁻]+$/.test(t.s); });   // bare numbers beside an axis or a scale mean nothing in a pasted copy
       if (rest.length) out.push(lines(rest).join('\n'));
       return out.join('\n\n');
     }
     sim.stageText = stageText;
     function readoutText() { var L = []; for (var k in sim._ro) { var r = sim._ro[k]; if (r.box.classList.contains('sk-hide')) continue; L.push(r.label.textContent + ': ' + r.num.textContent + (r.unit.textContent ? ' ' + r.unit.textContent : '')); } return L.join('\n'); }
-    function controlText() { var L = []; (def.controls || []).forEach(function (c) { var C = sim._ctl[c.id]; if (!c.id || !C || C.box.classList.contains('sk-hide') || c.type === 'toggle') return; var v = sim.values[c.id]; if (c.type === 'select') { var o = (c.options || []).filter(function (x) { return String(x.value) === String(v); })[0]; v = o ? o.label : v; } else if (c.format) v = c.format(v, sim); else v = v + (c.unit ? ' ' + c.unit : ''); L.push(c.label + ': ' + v); }); return L.join('\n'); }
+    function controlText() { var L = []; (def.controls || []).forEach(function (c) { var C = sim._ctl[c.id]; if (!c.id || !C || C.box.classList.contains('sk-hide') || c.type === 'toggle' || c.type === 'button' || c.type === 'heading') return; var v = sim.values[c.id]; if (c.type === 'select') { var so = C.input.options[C.input.selectedIndex]; v = so ? so.textContent : v; } else if (c.format) v = c.format(v, sim); else v = v + (c.unit ? ' ' + c.unit : ''); if (v !== undefined) L.push(ctlLabel(c) + ': ' + v); });
+      var on = (def.controls || []).filter(function (c) { return c.type === 'toggle' && c.id && sim.values[c.id] && !sim._ctl[c.id].box.classList.contains('sk-hide'); }).map(ctlLabel);
+      if (on.length) L.push('Activado: ' + on.join('; '));   // a grader can see that worked steps or answers were showing
+      return L.join('\n'); }
     bCopyCalc.addEventListener('click', function () {
       sim.render();
-      var parts = [(def.title || 'Simulación') + '   (' + new Date().toLocaleString() + ')'];
+      var parts = [(def.title || 'Simulación') + '   (' + new Date().toLocaleString() + ')', 'Nombre:\nMi respuesta:'];
+      if (def.copyExtra) { var cx = def.copyExtra(sim); if (cx) parts.push(cx); }
       var ct = controlText(); if (ct) parts.push('Ajustes\n' + ct);
       var rt = readoutText(); if (rt) parts.push('Mediciones\n' + rt);
       var st = stageText(); if (st) parts.push('En la imagen (pasos resueltos y etiquetas)\n' + st);
@@ -1054,7 +1064,7 @@ button:focus-visible,input:focus-visible,select:focus-visible,summary:focus-visi
     sim.readout = function (id, value, digits) {
       var r = sim._ro[id]; if (!r) return;
       var s = typeof value === 'string' ? value : (r.def.fixed !== undefined ? SimKit.fixed(value, r.def.fixed) : SimKit.fmt(value, digits || r.def.sig || 3));
-      if (s !== r.last) { r.num.textContent = s; r.last = s; }
+      if (s !== r.last) { r.num.textContent = s; r.last = s; r.num.classList.toggle('sk-long', s.length > 8 && s.indexOf('×') > 0); }
     };
     sim.readoutLabel = function (id, label, unit) { var r = sim._ro[id]; if (!r) return; if (label !== undefined) r.label.textContent = label; if (unit !== undefined) r.unit.textContent = unit; };
     sim.showReadout = function (id, on) { var r = sim._ro[id]; if (r) r.box.classList.toggle('sk-hide', !on); };
@@ -1084,6 +1094,7 @@ button:focus-visible,input:focus-visible,select:focus-visible,summary:focus-visi
     sim.play = function () { sim.running = true; transportLook(); };
     sim.reset = function (keepControls) {
       if (!keepControls) (def.controls || []).forEach(function (c) { if (c.id && c.value !== undefined) sim.set(c.id, c.value); });
+      if (sim.t > 0) sim._cut = true;       // a run was under way
       sim.t = 0; sim.state = {}; sim.message('');
       for (var k in sim._graphs) sim._graphs[k].clear();
       if (def.init) def.init(sim);
@@ -1092,7 +1103,16 @@ button:focus-visible,input:focus-visible,select:focus-visible,summary:focus-visi
 
     bPlay.addEventListener('click', function () { if (sim.running) { sim.pause(); saidEl.textContent = 'En pausa' + (clock.textContent ? ' en ' + clock.textContent.replace(TIME_WORD, '') : '') + '. Paso avanza un poco a la vez.'; } else { sim.play(); saidEl.textContent = 'En marcha.'; } saidAt = Date.now(); });
     bStep.addEventListener('click', function () { sim.pause(); advance(def.stepSize || 10); sim._redraw = true; sim._afterStep = true; });
-    bReset.addEventListener('click', function () { sim.newTrial(); sim.reset(!!def.resetKeepsControls); if (def.autoplay !== false) sim.play(); else if (def.transport !== false) sim.pause(); saidEl.textContent = 'Reiniciar: de vuelta al inicio.'; });
+    function startOver(keep) {
+      sim.newTrial(); sim.reset(keep);
+      if (!keep && def.onReset) def.onReset(sim);
+      if (def.autoplay !== false) sim.play(); else if (def.transport !== false) sim.pause();
+      sim._saidPending = null;
+      saidEl.textContent = keep ? 'Corrida nueva, mismos ajustes.' : 'Reiniciar: todos los ajustes están como al abrir la página.' + (sim.rows.length ? ' Tu tabla de datos sigue aquí. Presiona Borrar para vaciarla.' : '');
+      saidAt = Date.now();
+    }
+    bReset.addEventListener('click', function () { startOver(false); });
+    bAgain.addEventListener('click', function () { startOver(true); });
     spSel.addEventListener('change', function () { sim.speed = Number(spSel.value); });
 
     // pointer input on the stage, in stage units
@@ -1215,6 +1235,11 @@ SimKit.altLang = {"href": "../net-ionic-equations.html", "label": "English", "la
     CuOH: ['azul', '#5aa9e6'], CuCO3: ['verde azulado', '#59b8a8'], CuS: ['negro', '#222'], CuPO4: ['azul', '#6bb3e0'], FeOH: ['café rojizo', '#a8551c'], FePO4: ['beige pálido', '#e6d3ad'], FeCO3: ['café', '#a8551c'], FeS: ['negro', '#222'], AgCO3: ['amarillo pálido', '#efe9b0'], AgS: ['negro', '#222'], AgPO4: ['amarillo', '#ecd94a'], AgOH: ['café', '#7a5230'],
     PbS: ['negro', '#222'], PbCO3: ['blanco', '#f4f4f4'], PbOH: ['blanco', '#f4f4f4'], PbPO4: ['blanco', '#f4f4f4'], ZnS: ['blanco', '#f4f4f4'], ZnOH: ['blanco', '#f4f4f4'], ZnCO3: ['blanco', '#f4f4f4'], ZnPO4: ['blanco', '#f4f4f4'], MgOH: ['blanco', '#f4f4f4'], MgCO3: ['blanco', '#f4f4f4'], MgPO4: ['blanco', '#f4f4f4'], MgS: ['blanco', '#f4f4f4'], BaPO4: ['blanco', '#f4f4f4'], BaS: ['blanco', '#f4f4f4'] };
   var NOTE = { FeCO3: 'En un vaso real, este par da hidróxido de hierro(III) y gas CO₂. Se muestra la respuesta según las reglas.', FeS: 'En un vaso real, el hierro(III) y el sulfuro también reaccionan por transferencia de electrones. Se muestra la respuesta según las reglas.', AgOH: 'El sólido se convierte rápidamente en óxido de plata café, Ag₂O.', MgS: 'En agua, el sulfuro reacciona con el agua y en su lugar se forma Mg(OH)₂. Se muestra la respuesta según las reglas.', BaS: 'En realidad el sulfuro de bario es bastante soluble. La mayoría de las listas de reglas no lo incluyen.' };
+  // Pairs that make no solid by the rules but still react in a real beaker, in another way.
+  var REAL = { CuI: ['En un vaso real, el Cu²⁺ le quita electrones al I⁻:', '2 Cu²⁺ + 4 I⁻ → 2 CuI(s) + I₂. Un sólido beige en una solución café.'],
+    FeI: ['En un vaso real, el Fe³⁺ le quita electrones al I⁻:', '2 Fe³⁺ + 2 I⁻ → 2 Fe²⁺ + I₂. La solución se pone café.'],
+    NH4OH: ['En un vaso real se forma amoniaco, y se puede oler:', 'NH₄⁺ + OH⁻ → NH₃ + H₂O.'] };
+  function realNote(r) { return !r.any && !r.same && (REAL[r.c1 + r.a2] || REAL[r.c2 + r.a1]) || null; }
   function gcd(a, b) { return b ? gcd(b, a % b) : a; }
   function unit(c, a) { var g = gcd(CAT[c].z, AN[a].z); return { nc: AN[a].z / g, na: CAT[c].z / g }; }
   function formula(c, a) { var u = unit(c, a), cc = CAT[c], aa = AN[a]; return (cc.poly && u.nc > 1 ? '(' + cc.f + ')' : cc.f) + sub(u.nc) + (aa.poly && u.na > 1 ? '(' + aa.f + ')' : aa.f) + sub(u.na); }
@@ -1243,11 +1268,11 @@ SimKit.altLang = {"href": "../net-ionic-equations.html", "label": "English", "la
     title: 'Precipitación y ecuaciones iónicas netas',
     tagline: 'Mezcla dos soluciones. ¿Se forma un sólido?',
     tryFirst: [{ label: 'Mezclarlas', press: 'Mezclarlas' }, { label: 'Sorpréndeme', press: 'Sorpréndeme' }],
-    transport: false, clock: false, resetKeepsControls: true,
+    transport: false, clock: false,
     controls: [
       { id: 'A', type: 'select', label: 'Solución 1', value: '0', options: SALTS.map(function (s, i) { return { value: String(i), label: formula(s[0], s[1]) + '   ' + s[2] }; }) },
       { id: 'B', type: 'select', label: 'Solución 2', value: '7', options: SALTS.map(function (s, i) { return { value: String(i), label: formula(s[0], s[1]) + '   ' + s[2] }; }) },
-      { type: 'button', label: 'Mezclarlas', primary: true, onClick: function (sim) { sim.state.mixed = true; sim.state.t = 0; var r = solve(saltOf(sim, 'A'), saltOf(sim, 'B')); sim.message(r.same ? 'Estas dos soluciones comparten un ion. No se puede formar nada nuevo.' : r.any ? 'Se forma un sólido.' : 'La mezcla sigue transparente. No hay reacción: todos los iones siguen disueltos.'); } },
+      { type: 'button', label: 'Mezclarlas', primary: true, onClick: function (sim) { sim.state.mixed = true; sim.state.t = 0; var r = solve(saltOf(sim, 'A'), saltOf(sim, 'B')); sim.message(r.same ? 'Estas dos soluciones comparten un ion. No se puede formar nada nuevo.' : r.any ? 'Se forma un sólido.' : realNote(r) ? 'No hay sólido según las reglas de solubilidad. Pero estos iones reaccionan de otra forma: mira la nota debajo del vaso.' : 'La mezcla sigue transparente. No hay reacción: todos los iones siguen disueltos.'); } },
       { type: 'button', label: 'Sorpréndeme', onClick: function (sim) { var a, b, r; do { a = Math.floor(Math.random() * SALTS.length); b = Math.floor(Math.random() * SALTS.length); r = solve(SALTS[a], SALTS[b]); } while (r.same || (!r.any && Math.random() < 0.75)); sim.set('A', String(a)); sim.set('B', String(b)); sim.state.mixed = false; sim.message('Predice primero: ¿se formará un sólido? Luego presiona Mezclarlas.'); } },
       { type: 'heading', label: 'Mostrar las ecuaciones' },
       { more: true, id: 'e1', type: 'toggle', label: 'Ecuación molecular balanceada', value: true },
@@ -1257,7 +1282,7 @@ SimKit.altLang = {"href": "../net-ionic-equations.html", "label": "English", "la
     ],
     table: { title: 'Registro de resultados', columns: [{ id: 'a', label: 'Solución 1' }, { id: 'b', label: 'Solución 2' }, { id: 'res', label: 'Lo que ves' }, { id: 'ppt', label: 'Sólido' }], emptyText: 'Mezcla dos soluciones y luego presiona Registrar dato.',
       record: function (sim) { var st = sim.state; if (!st.mixed) { sim.message('Primero mezcla las soluciones.'); return null; } var s1 = saltOf(sim, 'A'), s2 = saltOf(sim, 'B'), r = solve(s1, s2), names = [];
-        if (r.p1) names.push(formula(r.c1, r.a2)); if (r.p2) names.push(formula(r.c2, r.a1)); return { a: formula(s1[0], s1[1]), b: formula(s2[0], s2[1]), res: r.any ? names.map(function (n, i) { var k = (i === 0 && r.p1 ? r.c1 + r.a2 : r.c2 + r.a1); return (COLOR[k] || ['blanco'])[0] + ' (sólido)'; }).join(' y ') : 'sigue transparente', ppt: names.join(', ') || 'ninguno' }; } },
+        if (r.p1) names.push(formula(r.c1, r.a2)); if (r.p2) names.push(formula(r.c2, r.a1)); return { a: formula(s1[0], s1[1]), b: formula(s2[0], s2[1]), res: realNote(r) ? 'no hay sólido, pero los iones reaccionan (mira la nota)' : r.any ? names.map(function (n, i) { var k = (i === 0 && r.p1 ? r.c1 + r.a2 : r.c2 + r.a1); return (COLOR[k] || ['blanco'])[0] + ' (sólido)'; }).join(' y ') : 'sigue transparente', ppt: names.join(', ') || 'ninguno' }; } },
     about: {
       model: [
         'Un compuesto iónico soluble en agua existe como iones separados. Por eso la ecuación iónica completa escribe cada compuesto disuelto (aq) como sus iones.',
@@ -1308,6 +1333,7 @@ SimKit.altLang = {"href": "../net-ionic-equations.html", "label": "English", "la
           ctx.fillStyle = p[5][1]; ctx.strokeStyle = '#8894a1'; ctx.lineWidth = 1; D.roundRect(ctx, sx - 12, yb - 15, n * 23 + 4, 30, 8); ctx.fill(); ctx.stroke();
           for (i = 0; i < n; i++) { var isC = i % 2 === 0 ? (i / 2 < p[3]) : !(Math.floor(i / 2) < p[4]); var useC = (i % 2 === 0 && i / 2 < p[3]) || (i % 2 === 1 && Math.floor(i / 2) >= p[4]); ion(sx + i * 23, yb, useC ? p[1] : p[2], useC, 11); } sx += n * 23 + 16; });
         var yy = 346; if (r.same) D.text(ctx, 'Las dos soluciones comparten un ion, así que no es posible ninguna pareja nueva.', 30, yy, { size: 13.5, bold: true, color: grey });
+        else if (realNote(r)) { D.text(ctx, 'No hay sólido según las reglas de solubilidad.', 30, yy, { size: 13.5, bold: true, color: grey }); realNote(r).forEach(function (s, n) { D.text(ctx, s, 30, yy + 20 + 18 * n, { size: 12, bold: n === 1 }); }); D.text(ctx, 'Este simulador solo muestra reacciones que forman un sólido.', 30, yy + 58, { size: 12, color: grey }); }
         else if (!r.any) { D.text(ctx, 'No hay sólido: las dos parejas nuevas son solubles, así que los cuatro iones', 30, yy, { size: 13.5, bold: true, color: grey }); D.text(ctx, 'siguen disueltos. Todos los iones son espectadores.', 30, yy + 19, { size: 13.5, bold: true, color: grey }); }
         else { if (r.p1) { D.text(ctx, formula(r.c1, r.a2) + '(s): sólido ' + col1[0] + ' ', 30, yy, { size: 14.5, bold: true, color: C.blue }); yy += 21; if (NOTE[k1]) { D.text(ctx, NOTE[k1], 30, yy, { size: 11.5, color: grey }); yy += 18; } }
           if (r.p2) { D.text(ctx, formula(r.c2, r.a1) + '(s): sólido ' + col2[0] + ' ', 30, yy, { size: 14.5, bold: true, color: C.blue }); yy += 21; if (NOTE[k2]) { D.text(ctx, NOTE[k2], 30, yy, { size: 11.5, color: grey }); yy += 18; } }
@@ -1321,7 +1347,7 @@ SimKit.altLang = {"href": "../net-ionic-equations.html", "label": "English", "la
         var st1 = r.p1 ? '(s)' : '(aq)', st2 = r.p2 ? '(s)' : '(aq)';
         y += 28; D.text(ctx, 'Molecular', x, y, { size: 12.5, bold: true, color: grey }); y += 24;
         if (!sim.get('e1')) { D.text(ctx, 'oculta: escríbela tú primero', x, y, { size: 13, color: grey }); }
-        else if (!r.any) { y = drawEq(ctx, [{ t: formula(r.c1, r.a1) + '(aq) + ' + formula(r.c2, r.a2) + '(aq)' }, { t: ' → ' }, { t: 'no hay reacción', b: true }], x, y, 15, W); }
+        else if (!r.any) { y = drawEq(ctx, [{ t: formula(r.c1, r.a1) + '(aq) + ' + formula(r.c2, r.a2) + '(aq)' }, { t: ' → ' }, { t: realNote(r) ? 'no hay sólido' : 'no hay reacción', b: true }], x, y, 15, W); }
         else y = drawEq(ctx, [{ t: co(r.p) + formula(r.c1, r.a1) + '(aq)' }, { t: ' + ' }, { t: co(r.q) + formula(r.c2, r.a2) + '(aq)' }, { t: ' → ' }, { t: co(r.k1) + formula(r.c1, r.a2) + st1, c: r.p1 ? C.blue : null, b: r.p1 }, { t: ' + ' }, { t: co(r.k2) + formula(r.c2, r.a1) + st2, c: r.p2 ? C.blue : null, b: r.p2 }], x, y, 15, W);
         y += 34; D.text(ctx, 'Iónica completa', x, y, { size: 12.5, bold: true, color: grey }); y += 24;
         if (!sim.get('e2')) D.text(ctx, 'oculta: separa cada compuesto (aq) en sus iones', x, y, { size: 13, color: grey });
@@ -1331,11 +1357,12 @@ SimKit.altLang = {"href": "../net-ionic-equations.html", "label": "English", "la
           y = drawEq(ctx, L, x, y, 14.5, W); D.text(ctx, 'Tachados = iones espectadores, iguales en ambos lados.', x, y + 22, { size: 12, color: grey }); y += 22; }
         y += 34; D.text(ctx, 'Iónica neta', x, y, { size: 12.5, bold: true, color: grey }); y += 26;
         if (!sim.get('e3')) D.text(ctx, 'oculta: deja solo lo que cambia', x, y, { size: 13, color: grey });
+        else if (realNote(r)) D.text(ctx, 'No se forma ningún sólido. Mira la nota debajo del vaso.', x, y, { size: 14, bold: true });
         else if (!r.any) D.text(ctx, 'Ninguna. Nada cambia, así que no hay ecuación iónica neta.', x, y, { size: 14, bold: true });
         else { [[r.p1, r.c1, r.a2, r.n.c1, r.n.a2, r.k1], [r.p2, r.c2, r.a1, r.n.c2, r.n.a1, r.k2]].forEach(function (p) { if (!p[0]) return; var g = gcd(gcd(p[3], p[4]), p[5]);
           y = drawEq(ctx, [{ t: co(p[3] / g) + ionC(p[1]) + '(aq)' }, { t: ' + ' }, { t: co(p[4] / g) + ionA(p[2]) + '(aq)' }, { t: ' → ' }, { t: co(p[5] / g) + formula(p[1], p[2]) + '(s)', c: C.blue, b: true }], x, y, 17, W) + 28; }); y -= 28; }
       }
-      if (sim.get('rules')) { var ry = 408; D.text(ctx, 'Reglas de solubilidad', x, ry, { size: 12.5, bold: true }); ['Siempre solubles: compuestos de Na⁺, K⁺, NH₄⁺ y todos los nitratos.', 'Cl⁻, Br⁻, I⁻: solubles, excepto con Ag⁺ y Pb²⁺.', 'SO₄²⁻: solubles, excepto con Ba²⁺ y Pb²⁺.', 'OH⁻, CO₃²⁻, S²⁻, PO₄³⁻: insolubles, excepto con Na⁺, K⁺, NH₄⁺.'].forEach(function (s, n) { D.text(ctx, s, x, ry + 19 + n * 17, { size: 12.5 }); }); }
+      if (sim.get('rules')) { var ry = 400; D.text(ctx, 'Reglas de solubilidad', x, ry, { size: 12.5, bold: true }); ['Siempre solubles: compuestos de Na⁺, K⁺, NH₄⁺ y todos los nitratos.', 'Cl⁻, Br⁻, I⁻: solubles, excepto con Ag⁺ y Pb²⁺.', 'SO₄²⁻: solubles, excepto con Ba²⁺ y Pb²⁺.', 'OH⁻, CO₃²⁻, S²⁻, PO₄³⁻: insolubles, excepto con Na⁺, K⁺, NH₄⁺.', 'El OH⁻ también es soluble con Ba²⁺.'].forEach(function (s, n) { D.text(ctx, s, x, ry + 18 + n * 16, { size: 12.5 }); }); }
     }
   });
 })();
