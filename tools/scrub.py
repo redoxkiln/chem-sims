@@ -26,6 +26,7 @@ Uses only the Python standard library (Python 3.8 or newer).
 """
 
 import gzip
+import json
 import os
 import re
 import subprocess
@@ -361,6 +362,31 @@ class Scanner(object):
                 inner = None
             if inner is not None:
                 self.scan_file(real[:-3], inner, path + " (unpacked)")
+                return
+        if ext == ".json" and path.endswith(" (unpacked)"):
+            # A language kit stores page code as JSON text, which doubles every backslash, so
+            # "\\Cl\" looks like a \\server\share path. Undo the JSON escaping and check each
+            # string (keys and values) with exactly the same rules. A file that will not parse
+            # falls through to the plain-text check below. Andrew approved 2026-12-27.
+            try:
+                parsed = json.loads(data.decode("utf-8"))
+            except Exception:
+                parsed = None
+            if parsed is not None:
+                strings, stack = [], [parsed]
+                while stack:
+                    item = stack.pop()
+                    if isinstance(item, dict):
+                        strings.extend(k for k in item if isinstance(k, str))
+                        stack.extend(item.values())
+                    elif isinstance(item, list):
+                        stack.extend(item)
+                    elif isinstance(item, str):
+                        strings.append(item)
+                lines = []
+                for s in strings:
+                    lines.extend(s.splitlines())
+                self.scan_lines(lines, path, builtins=real not in SELF_FILES)
                 return
 
         text = as_text(data)
