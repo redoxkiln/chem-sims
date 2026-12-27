@@ -25,6 +25,7 @@ Options:
 Uses only the Python standard library (Python 3.8 or newer).
 """
 
+import gzip
 import os
 import re
 import subprocess
@@ -349,6 +350,18 @@ class Scanner(object):
             if problems:
                 self.add("BLOCK", path, "hidden image metadata: " + ", ".join(problems),
                          "fix with: python tools/scrub.py strip " + path)
+
+        if ext == ".gz":
+            # Compressed bytes only give chance matches, so unpack the file and check the
+            # real text with exactly the same rules. A .gz that will not unpack falls through
+            # to the raw-bytes check below. Andrew approved 2026-12-27.
+            try:
+                inner = gzip.decompress(data)
+            except Exception:
+                inner = None
+            if inner is not None:
+                self.scan_file(real[:-3], inner, path + " (unpacked)")
+                return
 
         text = as_text(data)
         if text is not None:

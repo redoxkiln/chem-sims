@@ -1,0 +1,366 @@
+[
+ {
+  "app": "acids-bases-salts",
+  "title": "pH of Acids, Bases and Salts",
+  "title_es": "pH de ácidos, bases y sales",
+  "strings": 143,
+  "chars": 4974
+ },
+ {
+  "app": "activity-series",
+  "title": "Activity Series and Single Replacement",
+  "title_es": "Serie de actividad y sustitución simple",
+  "strings": 121,
+  "chars": 4191
+ },
+ {
+  "app": "balancing-equations",
+  "title": "Balancing Equations",
+  "title_es": "Balanceo de ecuaciones",
+  "strings": 106,
+  "chars": 3528
+ },
+ {
+  "app": "beers-law",
+  "title": "Beer's Law and the Spectrophotometer",
+  "title_es": "Beer's Law and the Spectrophotometer",
+  "strings": 134,
+  "chars": 4582
+ },
+ {
+  "app": "blue-dye-kinetics-lab",
+  "title": "Lab: Kinetics of a Blue Dye Fading in Bleach",
+  "title_es": "Laboratorio: cinética de un colorante azul que se decolora con blanqueador",
+  "strings": 180,
+  "chars": 6697
+ },
+ {
+  "app": "bronsted-lowry",
+  "title": "Bronsted-Lowry Acids and Bases",
+  "title_es": "Bronsted-Lowry Acids and Bases",
+  "strings": 127,
+  "chars": 4212
+ },
+ {
+  "app": "buffers",
+  "title": "Buffers",
+  "title_es": "Amortiguadores",
+  "strings": 145,
+  "chars": 4864
+ },
+ {
+  "app": "calorimetry",
+  "title": "Calorimetry",
+  "title_es": "Calorimetría",
+  "strings": 233,
+  "chars": 7563
+ },
+ {
+  "app": "catalyst",
+  "title": "Catalyst",
+  "title_es": "Catalizador",
+  "strings": 128,
+  "chars": 4640
+ },
+ {
+  "app": "chromatography",
+  "title": "Paper Chromatography and TLC",
+  "title_es": "Cromatografía en papel y en capa fina (TLC)",
+  "strings": 148,
+  "chars": 4933
+ },
+ {
+  "app": "collision-orientation",
+  "title": "Collision Orientation",
+  "title_es": "Orientación de los choques",
+  "strings": 131,
+  "chars": 4256
+ },
+ {
+  "app": "collision-theory",
+  "title": "Collision Theory and Reaction Rate",
+  "title_es": "Teoría de colisiones y velocidad de reacción",
+  "strings": 126,
+  "chars": 4298
+ },
+ {
+  "app": "effusion",
+  "title": "Effusion and Graham's Law",
+  "title_es": "Effusion and Graham's Law",
+  "strings": 121,
+  "chars": 3870
+ },
+ {
+  "app": "electrolysis",
+  "title": "Electrolysis and Electroplating",
+  "title_es": "Electrólisis y galvanoplastia",
+  "strings": 147,
+  "chars": 4309
+ },
+ {
+  "app": "electron-configuration",
+  "title": "Electron Configuration Builder",
+  "title_es": "Constructor de configuraciones electrónicas",
+  "strings": 169,
+  "chars": 4422
+ },
+ {
+  "app": "equilibrium-ice",
+  "title": "Equilibrium, Q and ICE Tables",
+  "title_es": "Equilibrio, Q y tablas ICE",
+  "strings": 141,
+  "chars": 4859
+ },
+ {
+  "app": "equilibrium",
+  "title": "Equilibrium and Le Chatelier",
+  "title_es": "Equilibrio y Le Chatelier",
+  "strings": 116,
+  "chars": 4061
+ },
+ {
+  "app": "flame-test",
+  "title": "Flame Tests",
+  "title_es": "Pruebas a la flama",
+  "strings": 151,
+  "chars": 4724
+ },
+ {
+  "app": "formulas-naming",
+  "title": "Building Formulas and Naming Compounds",
+  "title_es": "Cómo armar fórmulas y nombrar compuestos",
+  "strings": 296,
+  "chars": 8533
+ },
+ {
+  "app": "free-energy",
+  "title": "Entropy, Free Energy and Spontaneity",
+  "title_es": "Entropía, energía libre y espontaneidad",
+  "strings": 140,
+  "chars": 4718
+ },
+ {
+  "app": "galvanic-cell",
+  "title": "Galvanic Cells",
+  "title_es": "Celdas galvánicas",
+  "strings": 129,
+  "chars": 4738
+ },
+ {
+  "app": "gas-laws",
+  "title": "Gas Laws",
+  "title_es": "Leyes de los gases",
+  "strings": 139,
+  "chars": 5033
+ },
+ {
+  "app": "gas-over-water",
+  "title": "Gas Collected over Water",
+  "title_es": "Gas recogido sobre agua",
+  "strings": 124,
+  "chars": 4158
+ },
+ {
+  "app": "gravimetric-carbonate-lab",
+  "title": "Lab: Gravimetric Analysis of a Carbonate",
+  "title_es": "Laboratorio: análisis gravimétrico de un carbonato",
+  "strings": 174,
+  "chars": 6234
+ },
+ {
+  "app": "half-life",
+  "title": "Radioactive Decay and Half-Life",
+  "title_es": "Decaimiento radiactivo y vida media",
+  "strings": 135,
+  "chars": 4008
+ },
+ {
+  "app": "heating-curve",
+  "title": "Heating Curves and Phase Changes",
+  "title_es": "Curvas de calentamiento y cambios de fase",
+  "strings": 161,
+  "chars": 4800
+ },
+ {
+  "app": "hess-law",
+  "title": "Enthalpy Diagrams, Heats of Formation and Hess's Law",
+  "title_es": "Enthalpy Diagrams, Heats of Formation and Hess's Law",
+  "strings": 149,
+  "chars": 4561
+ },
+ {
+  "app": "hydrate-formula",
+  "title": "Formula of a Hydrate",
+  "title_es": "Fórmula de un hidrato",
+  "strings": 141,
+  "chars": 4481
+ },
+ {
+  "app": "hydrogen-spectrum",
+  "title": "Hydrogen Spectrum and Photon Energy",
+  "title_es": "Espectro del hidrógeno y energía del fotón",
+  "strings": 121,
+  "chars": 3917
+ },
+ {
+  "app": "indicator-choice",
+  "title": "Choosing an Indicator",
+  "title_es": "Cómo elegir un indicador",
+  "strings": 147,
+  "chars": 5007
+ },
+ {
+  "app": "intermolecular-forces",
+  "title": "Intermolecular Forces",
+  "title_es": "Fuerzas intermoleculares",
+  "strings": 178,
+  "chars": 4905
+ },
+ {
+  "app": "iron-tablet-titration-lab",
+  "title": "Lab: Iron in a Tablet by Permanganate Titration",
+  "title_es": "Práctica: hierro en una tableta por titulación con permanganato",
+  "strings": 183,
+  "chars": 7021
+ },
+ {
+  "app": "le-chatelier-lab",
+  "title": "Lab: Le Châtelier’s Principle with Two Equilibria",
+  "title_es": "Práctica: principio de Le Châtelier con dos equilibrios",
+  "strings": 218,
+  "chars": 8202
+ },
+ {
+  "app": "lewis-structures",
+  "title": "Lewis Structure Builder",
+  "title_es": "Constructor de estructuras de Lewis",
+  "strings": 194,
+  "chars": 5887
+ },
+ {
+  "app": "lighter-gas-lab",
+  "title": "Lab: Molar Mass of the Gas in a Lighter",
+  "title_es": "Práctica: masa molar del gas de un encendedor",
+  "strings": 221,
+  "chars": 10664
+ },
+ {
+  "app": "limiting-reactant",
+  "title": "Limiting Reactant and BCA Tables",
+  "title_es": "Reactivo limitante y tablas ACD",
+  "strings": 126,
+  "chars": 3849
+ },
+ {
+  "app": "molarity-dilution",
+  "title": "Molarity and Dilution",
+  "title_es": "Molaridad y dilución",
+  "strings": 130,
+  "chars": 4008
+ },
+ {
+  "app": "molecular-shapes",
+  "title": "Molecular Shapes (VSEPR)",
+  "title_es": "Formas moleculares (TRePEV)",
+  "strings": 175,
+  "chars": 5196
+ },
+ {
+  "app": "moles-conversions",
+  "title": "Moles and Conversions",
+  "title_es": "Moles y conversiones",
+  "strings": 193,
+  "chars": 6341
+ },
+ {
+  "app": "net-ionic-equations",
+  "title": "Precipitation and Net Ionic Equations",
+  "title_es": "Precipitación y ecuaciones iónicas netas",
+  "strings": 185,
+  "chars": 6584
+ },
+ {
+  "app": "organic-functional-groups",
+  "title": "Organic Functional Groups and Naming",
+  "title_es": "Grupos funcionales orgánicos y nomenclatura",
+  "strings": 221,
+  "chars": 7239
+ },
+ {
+  "app": "periodic-trends",
+  "title": "Periodic Trends Explorer",
+  "title_es": "Explorador de tendencias periódicas",
+  "strings": 139,
+  "chars": 4692
+ },
+ {
+  "app": "ph-calculations",
+  "title": "pH, Ka, Kb and Kw Calculations",
+  "title_es": "Cálculos de pH, Ka, Kb y Kw",
+  "strings": 141,
+  "chars": 4552
+ },
+ {
+  "app": "photoelectron-spectra",
+  "title": "Photoelectron Spectra",
+  "title_es": "Espectros de fotoelectrones",
+  "strings": 171,
+  "chars": 5556
+ },
+ {
+  "app": "rate-laws",
+  "title": "Rate Laws",
+  "title_es": "Leyes de rapidez",
+  "strings": 145,
+  "chars": 4876
+ },
+ {
+  "app": "reaction-mechanisms",
+  "title": "Reaction Mechanisms",
+  "title_es": "Mecanismos de reacción",
+  "strings": 168,
+  "chars": 6238
+ },
+ {
+  "app": "sig-figs-glassware",
+  "title": "Significant Figures and Reading Glassware",
+  "title_es": "Cifras significativas y lectura de material de vidrio",
+  "strings": 178,
+  "chars": 6708
+ },
+ {
+  "app": "solubility-ksp",
+  "title": "Solubility, Ksp and the Common Ion Effect",
+  "title_es": "Solubilidad, Ksp y efecto del ion común",
+  "strings": 133,
+  "chars": 4327
+ },
+ {
+  "app": "titration-lab",
+  "title": "Titration Curve Lab",
+  "title_es": "Laboratorio de curvas de titulación",
+  "strings": 243,
+  "chars": 8464
+ },
+ {
+  "app": "titration",
+  "title": "Acid-Base Titration",
+  "title_es": "Titulación ácido-base",
+  "strings": 165,
+  "chars": 5818
+ },
+ {
+  "app": "types-of-solids",
+  "title": "Types of Solids",
+  "title_es": "Tipos de sólidos",
+  "strings": 231,
+  "chars": 8500
+ },
+ {
+  "app": "urea-entropy-lab",
+  "title": "Lab: Entropy Change When Urea Dissolves",
+  "title_es": "Práctica: cambio de entropía al disolver urea",
+  "strings": 202,
+  "chars": 7642
+ }
+]
